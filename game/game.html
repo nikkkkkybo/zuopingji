@@ -73,13 +73,15 @@ body { background: #0a0e14; color: #c8ddf0; font-family: 'Microsoft YaHei', sans
 }
 .btn-confirm:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(76,255,136,0.3); }
 
-/* 载入画面 */
+/* 载入画面 - 全屏覆盖 */
 .loading-overlay {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
     display: none; flex-direction: column; align-items: center; justify-content: center;
-    z-index: 200; overflow: hidden;
+    z-index: 200; overflow: hidden; background: #000;
 }
-.loading-overlay canvas { display: block; }
+.loading-overlay canvas {
+    display: block; width: 100vw; height: 100vh;
+}
 .loading-skip {
     position: absolute; bottom: 30px; right: 40px;
     color: #5a7a8a; font-size: 13px; cursor: pointer;
@@ -87,6 +89,51 @@ body { background: #0a0e14; color: #c8ddf0; font-family: 'Microsoft YaHei', sans
     background: rgba(10,14,20,0.7); transition: all 0.2s;
 }
 .loading-skip:hover { color: #f3c26b; border-color: #f3c26b; }
+
+/* 加载页中的虚晶选择UI - 美化版 */
+.loading-crystal-pick {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 50px; z-index: 201;
+}
+.loading-crystal-pick .team-panel {
+    background: rgba(8,12,20,0.92); border: 1px solid rgba(80,120,180,0.4);
+    border-radius: 12px; padding: 16px 18px; min-width: 220px; max-width: 320px; text-align: center;
+    backdrop-filter: blur(8px); box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.loading-crystal-pick .team-label { font-size: 15px; margin-bottom: 10px; font-weight: bold; }
+.loading-crystal-pick .crystal-option {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 8px 10px; margin: 4px 2px; border-radius: 8px;
+    cursor: pointer; font-size: 12px; border: 2px solid rgba(80,120,180,0.3);
+    transition: all 0.25s; background: rgba(20,30,50,0.5);
+    min-width: 80px;
+}
+.loading-crystal-pick .crystal-option:hover {
+    filter: brightness(1.4); transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(80,120,180,0.3);
+}
+.loading-crystal-pick .crystal-option.selected {
+    border-color: #f3c26b !important;
+    box-shadow: 0 0 16px rgba(243,194,107,0.5);
+    background: rgba(243,194,107,0.1);
+    transform: translateY(-3px);
+}
+.loading-crystal-pick .crystal-icon {
+    font-size: 22px; margin-bottom: 3px;
+}
+.loading-crystal-pick .crystal-name {
+    font-size: 11px; font-weight: bold; margin-bottom: 1px;
+}
+.loading-crystal-pick .crystal-quality {
+    font-size: 9px; padding: 1px 6px; border-radius: 3px; margin-bottom: 2px;
+}
+.loading-crystal-pick .crystal-desc {
+    font-size: 9px; color: #6a8a9a; margin-top: 2px;
+}
+.loading-crystal-pick .crystal-remaining {
+    font-size: 10px; color: #5a7a8a; margin-top: 10px;
+    border-top: 1px solid rgba(80,120,180,0.2); padding-top: 8px;
+}
 
 /* 开始界面动态背景 */
 .start-bg-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
@@ -154,18 +201,35 @@ body { background: #0a0e14; color: #c8ddf0; font-family: 'Microsoft YaHei', sans
 
 <!-- 载入画面 -->
 <div id="loadingOverlay" class="loading-overlay">
-    <canvas id="loadingCanvas" width="800" height="500"></canvas>
+    <canvas id="loadingCanvas"></canvas>
     <div class="loading-skip" id="loadingSkip">点击跳过 ▶</div>
+    <!-- 实回合虚晶选择（在加载页中） -->
+    <div class="loading-crystal-pick" id="loadingCrystalPick" style="display:none">
+        <div class="team-panel">
+            <div class="team-label" style="color:#5599ff">🔵 A队</div>
+            <div id="loadingCrystalA"></div>
+        </div>
+        <div class="team-panel">
+            <div class="team-label" style="color:#ff5566">B队 🔴</div>
+            <div id="loadingCrystalB"></div>
+        </div>
+    </div>
 </div>
 
-<!-- 选晶覆盖层 -->
+<!-- 选晶覆盖层（天神赐福 / 独立选晶）-->
 <div id="crystalSelectOverlay" class="overlay-screen" style="display:none">
     <div class="overlay-title">⚔️ 选择激活虚晶</div>
-    <div class="overlay-sub">3秒内选择你队要激活的虚晶</div>
-    <div id="crystalSelectTimer" style="font-size:28px;color:#f3c26b">3</div>
-    <div style="display:flex;gap:40px;margin-top:15px">
-        <div><div style="color:#5599ff">A队</div><div id="crystalSelectA"></div></div>
-        <div><div style="color:#ff5566">B队</div><div id="crystalSelectB"></div></div>
+    <div class="overlay-sub">双方各选1个虚晶激活（品质越高效果越强）</div>
+    <div id="crystalSelectTimer" style="font-size:36px;color:#f3c26b;margin:10px 0">5</div>
+    <div style="display:flex;gap:60px;margin-top:15px">
+        <div style="text-align:center">
+            <div style="color:#5599ff;font-size:18px;font-weight:bold;margin-bottom:8px">🔵 A队</div>
+            <div id="crystalSelectA" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:380px"></div>
+        </div>
+        <div style="text-align:center">
+            <div style="color:#ff5566;font-size:18px;font-weight:bold;margin-bottom:8px">🔴 B队</div>
+            <div id="crystalSelectB" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:380px"></div>
+        </div>
     </div>
 </div>
 
@@ -332,6 +396,7 @@ let vRoundTimer = 0;             // 虚回合倒计时（秒）
 let vRoundProgress = { A: 0, B: 0 }; // 虚回合进度 0-100
 let realScore = { A: 0, B: 0 };  // 实回合比分
 let realRoundActive = false;     // 实回合是否进行中
+let realRoundIndex = 0;         // 当前实回合局数索引
 let teamInventory = { A: [], B: [] }; // 各队虚晶库 [{id,quality}]
 let selectedCrystals = { A: null, B: null }; // 各队选中的虚晶
 let usedCrystals = { A: [], B: [] }; // 已使用的虚晶id（不可复用）
@@ -2759,7 +2824,7 @@ function checkVirtualEnd() {
         // 超时按进度比判定
         if (vRoundProgress.A > vRoundProgress.B) endVirtualPhase('A');
         else if (vRoundProgress.B > vRoundProgress.A) endVirtualPhase('B');
-        else endVirtualPhase(Math.random() < 0.5 ? 'A' : 'B'); // 完全相同随机
+        else endVirtualPhase(Math.random() < 0.5 ? 'A' : 'B'); // 进度完全相同 → 随机判胜
     }
 }
 
@@ -2769,11 +2834,26 @@ function endVirtualPhase(winner) {
     if (gamePhase !== 'virtual') return;
     gamePhase = 'vSettle';
 
-    const loser = winner === 'A' ? 'B' : 'A';
     const crystalId = vCrystalOrder[vRound - 1];
-    
-    // 计算进度差距
     const gap = Math.abs(vRoundProgress.A - vRoundProgress.B);
+
+    // 战平处理
+    if (winner === 'tie') {
+        // 双方都获得残次品虚晶
+        vRoundResults.push({
+            winner: 'tie', mapId: currentMap.id, crystalId,
+            gap: 0, qualityA: 'low', qualityB: 'low',
+            progA: Math.round(vRoundProgress.A * 10) / 10,
+            progB: Math.round(vRoundProgress.B * 10) / 10
+        });
+        teamInventory.A.push({ id: crystalId, quality: 'low', source: 'virtual' });
+        teamInventory.B.push({ id: crystalId, quality: 'low', source: 'virtual' });
+        console.log('[VIRTUAL] 虚回合 ' + vRound + ' 战平！');
+        showVSettleOverlay('tie', crystalId, 0, 'low', 'low');
+        return;
+    }
+
+    const loser = winner === 'A' ? 'B' : 'A';
     
     // 品质分档
     let qualityW, qualityL;
@@ -2829,28 +2909,35 @@ function showVSettleOverlay(winner, crystalId, gap, qW, qL) {
         return '';
     }
 
-    var wTier = crystal.tiers[qW];
-    var lTier = crystal.tiers[qL];
-
-    // 品质颜色
-    const qColor = QUALITY_COLORS[qW];
-    const lColor = QUALITY_COLORS[qL];
-
     const overlay = document.getElementById('settleOverlay');
     const sub = document.getElementById('settleSubText');
 
-    sub.innerHTML =
-        (winner === 'A' ? '🔵 A队' : '🔴 B队') + ' 获胜！进度差距: ' + gap.toFixed(1) + '%<br>' +
-        '<span style="color:' + qColor + ';font-size:15px;">' + crystal.icon + ' A队: ' + qNames[qW] + ' ' + crystal.name + '</span>' +
-        '<span style="color:' + qColor + ';font-size:12px;"> — ' + tierDesc(wTier) + '</span><br>' +
-        '<span style="color:' + lColor + ';font-size:15px;">' + crystal.icon + ' B队: ' + qNames[qL] + ' ' + crystal.name + '</span>' +
-        '<span style="color:' + lColor + ';font-size:12px;"> — ' + tierDesc(lTier) + '</span>';
+    if (winner === 'tie') {
+        // 战平显示
+        var lTier = crystal.tiers['low'];
+        sub.innerHTML =
+            '🤝 <span style="color:#f3c26b;font-size:18px;">双方战平！</span> 进度相同<br>' +
+            '<span style="color:#888;font-size:15px;">' + crystal.icon + ' 双方各获: 残次品 ' + crystal.name + '</span>' +
+            '<span style="color:#888;font-size:12px;"> — ' + tierDesc(lTier) + '</span>';
+    } else {
+        var wTier = crystal.tiers[qW];
+        var lTier2 = crystal.tiers[qL];
+        var qColor = QUALITY_COLORS[qW];
+        var lColor = QUALITY_COLORS[qL];
+
+        sub.innerHTML =
+            (winner === 'A' ? '🔵 A队' : '🔴 B队') + ' 获胜！进度差距: ' + gap.toFixed(1) + '%<br>' +
+            '<span style="color:' + qColor + ';font-size:15px;">' + crystal.icon + ' A队: ' + qNames[qW] + ' ' + crystal.name + '</span>' +
+            '<span style="color:' + qColor + ';font-size:12px;"> — ' + tierDesc(wTier) + '</span><br>' +
+            '<span style="color:' + lColor + ';font-size:15px;">' + crystal.icon + ' B队: ' + qNames[qL] + ' ' + crystal.name + '</span>' +
+            '<span style="color:' + lColor + ';font-size:12px;"> — ' + tierDesc(lTier2) + '</span>';
+    }
     
     overlay.style.display = 'flex';
     
     // 更新标题
-    const title = overlay.querySelector('h2');
-    if (title) title.textContent = '虚回合 ' + vRound + '/6 结算';
+    var titleEl = overlay.querySelector('.overlay-title');
+    if (titleEl) titleEl.textContent = winner === 'tie' ? '🤝 虚回合 ' + vRound + '/6 战平' : '虚回合 ' + vRound + '/6 结算';
     
     // 绑定继续按钮
     const btn = document.getElementById('settleNextBtn');
@@ -2873,6 +2960,7 @@ console.log('[CORE] 模块08_round_virtual v9.1 已加载');
 // ============================================================
 
 // 选晶阶段（虚回6轮结束 → 实回合前，或每局间选晶）
+// 选晶阶段（独立选晶 / 虚回6轮结束 → 实回合前选晶）
 function startCrystalSelect(onComplete) {
     gamePhase = 'selecting';
     
@@ -2881,42 +2969,52 @@ function startCrystalSelect(onComplete) {
     
     // 重置选择
     selectedCrystals = { A: null, B: null };
+
+    var qNames = { full:'完整版', high:'高级版', normal:'普通版', low:'残次品' };
+    var qBgColors = { full:'rgba(255,200,60,0.15)', high:'rgba(180,120,255,0.12)', normal:'rgba(80,160,255,0.1)', low:'rgba(120,120,120,0.08)' };
     
-    // 填充A队虚晶（显示品质）
+    function shortEffect(cry, quality) {
+        var tier = cry.tiers[quality];
+        if (!tier) return '';
+        if (tier.dmg) return '伤害x' + tier.dmg;
+        if (tier.shield) return '护盾+' + tier.shield;
+        if (tier.duration) return '透视' + tier.duration + 's';
+        if (tier.ratio) return '吸血' + Math.round(tier.ratio*100) + '%';
+        if (tier.hps) return '治疗' + tier.hps + '/s';
+        if (tier.hsMult) return '爆头x' + tier.hsMult;
+        if (tier.synergyBonus) return '协同+' + Math.round(tier.synergyBonus*100) + '%';
+        return '';
+    }
+
+    function buildCard(c, team, grid) {
+        var cry = CRYSTALS[c.id];
+        var qColor = QUALITY_COLORS[c.quality];
+        var div = document.createElement('div');
+        div.style.cssText = 'display:flex;flex-direction:column;align-items:center;padding:10px 14px;margin:4px;border:2px solid ' + qColor + ';border-radius:10px;cursor:pointer;color:' + qColor + ';font-size:13px;background:' + (qBgColors[c.quality] || 'rgba(20,30,50,0.5)') + ';transition:all 0.25s;min-width:90px;';
+        div.innerHTML =
+            '<div style="font-size:26px">' + cry.icon + '</div>' +
+            '<div style="font-size:13px;font-weight:bold;margin:3px 0">' + cry.name + '</div>' +
+            '<div style="font-size:10px;padding:1px 6px;border-radius:3px;background:' + qColor.replace(')', ',0.2)').replace('rgb', 'rgba') + '">' + qNames[c.quality] + '</div>' +
+            '<div style="font-size:10px;color:#6a8a9a;margin-top:3px">' + shortEffect(cry, c.quality) + '</div>';
+        div.onmouseenter = function() { div.style.transform = 'translateY(-2px)'; div.style.boxShadow = '0 4px 12px ' + qColor.replace(')', ',0.3)').replace('rgb', 'rgba'); };
+        div.onmouseleave = function() { div.style.transform = ''; div.style.boxShadow = ''; };
+        div.onclick = function() {
+            if (team === 'A') selectedCrystals.A = c;
+            else selectedCrystals.B = c;
+            grid.querySelectorAll('div').forEach(function(d) { d.style.background = ''; d.style.boxShadow = ''; });
+            div.style.background = qColor.replace(')', ',0.3)').replace('rgb', 'rgba');
+            div.style.boxShadow = '0 0 16px ' + qColor;
+            sfxCrystalSelect();
+        };
+        grid.appendChild(div);
+    }
+
     const gridA = document.getElementById('crystalSelectA');
-    gridA.innerHTML = '';
-    teamInventory.A.forEach(function(c) {
-        const cry = CRYSTALS[c.id];
-        const qColor = QUALITY_COLORS[c.quality];
-        const qNames = { full:'完整', high:'高级', normal:'普通', low:'残次' };
-        const div = document.createElement('div');
-        div.style.cssText = 'display:inline-block;padding:8px 12px;margin:4px;border:2px solid ' + qColor + ';border-radius:6px;cursor:pointer;color:' + qColor + ';font-size:13px;';
-        div.innerHTML = cry.icon + ' ' + cry.name + ' <span style="font-size:10px">[' + qNames[c.quality] + ']</span>';
-        div.onclick = function() {
-            selectedCrystals.A = c;
-            gridA.querySelectorAll('div').forEach(function(d) { d.style.background = ''; });
-            div.style.background = qColor.replace(')', ',0.2)').replace('rgb', 'rgba');
-        };
-        gridA.appendChild(div);
-    });
-    
-    // 填充B队虚晶
     const gridB = document.getElementById('crystalSelectB');
+    gridA.innerHTML = '';
     gridB.innerHTML = '';
-    teamInventory.B.forEach(function(c) {
-        const cry = CRYSTALS[c.id];
-        const qColor = QUALITY_COLORS[c.quality];
-        const qNames = { full:'完整', high:'高级', normal:'普通', low:'残次' };
-        const div = document.createElement('div');
-        div.style.cssText = 'display:inline-block;padding:8px 12px;margin:4px;border:2px solid ' + qColor + ';border-radius:6px;cursor:pointer;color:' + qColor + ';font-size:13px;';
-        div.innerHTML = cry.icon + ' ' + cry.name + ' <span style="font-size:10px">[' + qNames[c.quality] + ']</span>';
-        div.onclick = function() {
-            selectedCrystals.B = c;
-            gridB.querySelectorAll('div').forEach(function(d) { d.style.background = ''; });
-            div.style.background = qColor.replace(')', ',0.2)').replace('rgb', 'rgba');
-        };
-        gridB.appendChild(div);
-    });
+    teamInventory.A.forEach(function(c) { buildCard(c, 'A', gridA); });
+    teamInventory.B.forEach(function(c) { buildCard(c, 'B', gridB); });
     
     // 5秒倒计时
     let timer = 5;
@@ -2965,6 +3063,20 @@ function pickBestCrystal(inventory) {
         }
     }
     return best;
+}
+
+// 消耗已选虚晶（从库存中移除）
+function consumeSelectedCrystals() {
+    if (selectedCrystals.A) {
+        var idxA = teamInventory.A.findIndex(function(c) { return c.id === selectedCrystals.A.id; });
+        if (idxA >= 0) teamInventory.A.splice(idxA, 1);
+        console.log('[CRYSTAL] A队消耗虚晶: ' + CRYSTALS[selectedCrystals.A.id].name + ', 剩余: ' + teamInventory.A.length + '种');
+    }
+    if (selectedCrystals.B) {
+        var idxB = teamInventory.B.findIndex(function(c) { return c.id === selectedCrystals.B.id; });
+        if (idxB >= 0) teamInventory.B.splice(idxB, 1);
+        console.log('[CRYSTAL] B队消耗虚晶: ' + CRYSTALS[selectedCrystals.B.id].name + ', 剩余: ' + teamInventory.B.length + '种');
+    }
 }
 
 // ============ 实回合选图流程（6轮虚回合结束后）============
@@ -3133,19 +3245,26 @@ function startRealPhaseWithDraft(firstPicker) {
     usedCrystals = { A: [], B: [] };
     deathCount = { A: 0, B: 0 };
     respawnQueue = [];
+    realRoundIndex = 0; // 跟踪当前实回合局数
 
     activateCrystals();
 
     showBanner('🔫 进入实回合阶段！\n先到4胜赢得对决！', 3, '#ff8844');
 
     setTimeout(function() {
-        // 第一局：显示载入画面后开始
+        // 第一局：加载页（含虚晶选择）→ 加载结束 → 开局
         var mapIdx = realMapOrder[0];
+        // 预生成地图但不激活回合
+        currentMap = MAPS[mapIdx];
+        generateMap(mapIdx);
+        spawnTeams();
+        realRoundActive = false; // 加载期间不激活
+
         showLoadingScreen(mapIdx, null, function() {
-            startCrystalSelect(function() {
-                startRealRound(mapIdx);
-            });
-        });
+            // 加载结束后激活虚晶并开始
+            activateCrystals();
+            startRealRound(mapIdx);
+        }, true); // isReal = true，显示虚晶选择UI
     }, 3000);
 }
 
@@ -3331,10 +3450,12 @@ function startRealRound(mapIdx) {
     deathCount = { A: 0, B: 0 };
     respawnQueue = [];
     
-    // 使用选定的地图索引
-    currentMap = MAPS[mapIdx];
-    generateMap(mapIdx);
-    spawnTeams();
+    // 仅在未预加载时生成地图（兼容旧调用路径）
+    if (!currentMap || currentMap.id !== mapIdx) {
+        currentMap = MAPS[mapIdx];
+        generateMap(mapIdx);
+        spawnTeams();
+    }
     
     // 重新激活虚晶效果（新生成单位需要效果）
     if (selectedCrystals.A) applyCrystalEffect('A', selectedCrystals.A);
@@ -3348,11 +3469,26 @@ function startRealRound(mapIdx) {
 
 // 实回合一局结束
 function endRealRound(winner) {
-    realScore[winner]++;
-    realRoundResults.push({ winner, mapId: currentMap.id });
-    realRoundActive = false;
-    
-    console.log('[REAL] 实回合结束, 胜者:', winner, '比分:', realScore.A + ':' + realScore.B);
+    // 决胜局（融合地图）直接结束比赛
+    if (gamePhase === 'tiebreak') {
+        realRoundActive = false;
+        endMatch(winner === 'tie' ? 'tie' : winner);
+        console.log('[TIEBREAK] 决胜局结束, 胜者:', winner);
+        return;
+    }
+
+    if (winner === 'tie') {
+        // 战平：不加分，记录结果
+        realRoundResults.push({ winner: 'tie', mapId: currentMap ? currentMap.id : -1 });
+        realRoundActive = false;
+        showBanner('🤝 时间耗尽 · 存活人数相同 · 战平！', 2, '#f3c26b');
+        console.log('[REAL] 实回合战平, 比分:', realScore.A + ':' + realScore.B);
+    } else {
+        realScore[winner]++;
+        realRoundResults.push({ winner, mapId: currentMap ? currentMap.id : -1 });
+        realRoundActive = false;
+        console.log('[REAL] 实回合结束, 胜者:', winner, '比分:', realScore.A + ':' + realScore.B);
+    }
     
     // 检查比分
     if (realScore.A >= 4) {
@@ -3362,17 +3498,29 @@ function endRealRound(winner) {
     } else if (realScore.A === 3 && realScore.B === 3) {
         // 3:3 战平 → 融合决胜
         handleRealTie33();
+    } else if (realRoundResults.length >= 12) {
+        // 安全上限：12局后按分数判胜负
+        if (realScore.A > realScore.B) endMatch('A');
+        else if (realScore.B > realScore.A) endMatch('B');
+        else endMatch('tie');
     } else {
-        // 下一局：从realMapOrder取下一张图，载入画面→选晶→开战
+        // 下一局：加载页（含虚晶选择）→ 加载结束 → 开局
         setTimeout(function() {
-            var roundIdx = realRoundResults.length; // 下一局的索引
+            var roundIdx = realRoundResults.length;
             var mapIdx = realMapOrder[roundIdx % realMapOrder.length];
+
+            // 预生成地图但不激活回合
+            currentMap = MAPS[mapIdx];
+            generateMap(mapIdx);
+            spawnTeams();
+            realRoundActive = false;
+
             showLoadingScreen(mapIdx, null, function() {
-                startCrystalSelect(function() {
-                    startRealRound(mapIdx);
-                });
-            });
-        }, 2000);
+                // 加载结束后激活虚晶并开始
+                activateCrystals();
+                startRealRound(mapIdx);
+            }, true); // isReal = true，含虚晶选择
+        }, 1500);
     }
 }
 
@@ -3388,61 +3536,168 @@ function handleRealTie33() {
     }, 2500);
 }
 
-// Ban图阶段
+// Ban图阶段（实回3:3战平 → 双方各从自己赢的3张图中Ban 2张保留1张）
 function doMapBanPhase() {
-    // A队赢的地图
+    // 从实回合结果中找A队和B队各自赢的地图
     const aWinMaps = [];
     const bWinMaps = [];
-    for (const r of vRoundResults) {
-        if (r.winner === 'A') aWinMaps.push(r.mapId);
-        else bWinMaps.push(r.mapId);
+    for (var i = 0; i < realRoundResults.length; i++) {
+        var r = realRoundResults[i];
+        if (r.winner === 'A' && r.mapId >= 0) aWinMaps.push(r.mapId);
+        else if (r.winner === 'B' && r.mapId >= 0) bWinMaps.push(r.mapId);
     }
     
-    // 简化：自动Ban（保留第一张赢的地图）
-    const aPick = aWinMaps[0] || 0;
-    const bPick = bWinMaps[0] || 1;
+    // 简化：自动Ban（各保留第一张赢的地图）
+    // 后续可扩展为双方手动Ban图UI
+    var aPick = aWinMaps[0] || 0;
+    var bPick = bWinMaps[0] || 1;
+    
+    console.log('[TIEBREAK] Ban图: A保留' + MAPS[aPick].name + ', B保留' + MAPS[bPick].name);
     
     // 第二步：生成融合地图
-    const key = aPick < bPick ? (aPick + '-' + bPick) : (bPick + '-' + aPick);
-    const fusionInfo = FUSION_MAPS[key] || { name: '未知融合', difficulty: 3, junction: '混沌交界' };
+    var key = aPick < bPick ? (aPick + '-' + bPick) : (bPick + '-' + aPick);
+    var fusionInfo = FUSION_MAPS[key] || { name: '未知融合', difficulty: 3, junction: '混沌交界' };
     
     showBanner('🗺️ 融合地图: ' + fusionInfo.name + '\n' + MAPS[aPick].icon + ' + ' + MAPS[bPick].icon + ' · ' + fusionInfo.junction, 3, '#ff8844');
     
-    // 第三步：天神赐福（双方从6个完整版虚晶中选1个）
+    // 第三步：天神赐福（双方从本局6个虚回合出现的虚晶完整版中选1个）
     setTimeout(function() {
         doDivineBlessing(aPick, bPick);
     }, 3000);
 }
 
-// 天神赐福
+// 天神赐福（决胜图选晶：8秒内双方从本局6个虚晶完整版中各选1个）
 function doDivineBlessing(mapAId, mapBId) {
     gamePhase = 'tiebreak';
     
-    // 6个完整版虚晶（不含S-07，但如果双方虚晶不足则用S-07补）
-    const divinePool = ['S-01','S-02','S-03','S-04','S-05','S-06'];
-    
-    // 简化：双方随机获得1个完整版虚晶
-    const aCrystal = divinePool[Math.floor(Math.random() * divinePool.length)];
-    let bCrystal = divinePool[Math.floor(Math.random() * divinePool.length)];
-    while (bCrystal === aCrystal && divinePool.length > 1) {
-        bCrystal = divinePool[Math.floor(Math.random() * divinePool.length)];
+    // 收集本局6个虚回合中出现的虚晶ID（去重）
+    var divinePool = [];
+    var seen = {};
+    for (var i = 0; i < vRoundResults.length; i++) {
+        var cid = vRoundResults[i].crystalId;
+        if (cid && !seen[cid]) {
+            seen[cid] = true;
+            divinePool.push(cid);
+        }
+    }
+    // 确保有6个（如果不足6个则补充）
+    var allIds = Object.keys(CRYSTALS).filter(function(k) { return k !== 'S-07'; });
+    for (var j = 0; divinePool.length < 6 && j < allIds.length; j++) {
+        if (!seen[allIds[j]]) {
+            seen[allIds[j]] = true;
+            divinePool.push(allIds[j]);
+        }
     }
     
-    selectedCrystals = {
-        A: { id: aCrystal, quality: 'full' },
-        B: { id: bCrystal, quality: 'full' }
-    };
+    // 显示天神赐福选晶UI（8秒）
+    showDivineBlessingUI(divinePool, mapAId, mapBId);
+}
+
+// 天神赐福选晶UI（8秒倒计时，双方各从本局6个完整版虚晶中选1个）
+function showDivineBlessingUI(divinePool, mapAId, mapBId) {
+    var overlay = document.getElementById('crystalSelectOverlay');
+    overlay.style.display = 'flex';
     
-    showBanner(
-        '🙏 天神赐福！\n' +
-        'A队: ' + CRYSTALS[aCrystal].icon + ' ' + CRYSTALS[aCrystal].name + ' (完整版)\n' +
-        'B队: ' + CRYSTALS[bCrystal].icon + ' ' + CRYSTALS[bCrystal].name + ' (完整版)',
-        4, '#ffd700'
-    );
+    // 更新标题
+    var titleEl = overlay.querySelector('.overlay-title');
+    if (titleEl) titleEl.textContent = '🙏 天神赐福 · 决胜选晶';
+    var subEl = overlay.querySelector('.overlay-sub');
+    if (subEl) subEl.textContent = '双方各从6个完整版虚晶中选1个（品质：完整版100%）';
+    
+    // 填充A队虚晶（6个完整版）
+    var gridA = document.getElementById('crystalSelectA');
+    gridA.innerHTML = '';
+    divinePool.forEach(function(cid) {
+        var cry = CRYSTALS[cid];
+        var qColor = QUALITY_COLORS['full'];
+        var div = document.createElement('div');
+        div.style.cssText = 'display:inline-block;padding:10px 14px;margin:5px;border:2px solid ' + qColor + ';border-radius:8px;cursor:pointer;color:' + qColor + ';font-size:14px;background:rgba(0,0,0,0.3);transition:all 0.2s;';
+        div.innerHTML = '<div style="font-size:24px;text-align:center">' + cry.icon + '</div><div style="text-align:center">' + cry.name + '</div><div style="font-size:10px;text-align:center;color:#ffd700">[完整版]</div><div style="font-size:10px;text-align:center;color:#8ab0c8">' + cry.desc + '</div>';
+        div.onmouseenter = function() { div.style.transform = 'scale(1.05)'; div.style.boxShadow = '0 0 12px ' + qColor; };
+        div.onmouseleave = function() { div.style.transform = ''; div.style.boxShadow = ''; };
+        div.onclick = function() {
+            selectedCrystals.A = { id: cid, quality: 'full' };
+            gridA.querySelectorAll('div').forEach(function(d) { d.style.background = ''; d.style.boxShadow = ''; });
+            div.style.background = qColor.replace(')', ',0.25)').replace('rgb', 'rgba');
+            div.style.boxShadow = '0 0 15px ' + qColor;
+            sfxCrystalSelect();
+        };
+        gridA.appendChild(div);
+    });
+    
+    // 填充B队虚晶
+    var gridB = document.getElementById('crystalSelectB');
+    gridB.innerHTML = '';
+    divinePool.forEach(function(cid) {
+        var cry = CRYSTALS[cid];
+        var qColor = QUALITY_COLORS['full'];
+        var div = document.createElement('div');
+        div.style.cssText = 'display:inline-block;padding:10px 14px;margin:5px;border:2px solid ' + qColor + ';border-radius:8px;cursor:pointer;color:' + qColor + ';font-size:14px;background:rgba(0,0,0,0.3);transition:all 0.2s;';
+        div.innerHTML = '<div style="font-size:24px;text-align:center">' + cry.icon + '</div><div style="text-align:center">' + cry.name + '</div><div style="font-size:10px;text-align:center;color:#ffd700">[完整版]</div><div style="font-size:10px;text-align:center;color:#8ab0c8">' + cry.desc + '</div>';
+        div.onmouseenter = function() { div.style.transform = 'scale(1.05)'; div.style.boxShadow = '0 0 12px ' + qColor; };
+        div.onmouseleave = function() { div.style.transform = ''; div.style.boxShadow = ''; };
+        div.onclick = function() {
+            selectedCrystals.B = { id: cid, quality: 'full' };
+            gridB.querySelectorAll('div').forEach(function(d) { d.style.background = ''; d.style.boxShadow = ''; });
+            div.style.background = qColor.replace(')', ',0.25)').replace('rgb', 'rgba');
+            div.style.boxShadow = '0 0 15px ' + qColor;
+            sfxCrystalSelect();
+        };
+        gridB.appendChild(div);
+    });
+    
+    // 8秒倒计时
+    var timer = 8;
+    var timerEl = document.getElementById('crystalSelectTimer');
+    timerEl.textContent = timer;
+    
+    var interval = setInterval(function() {
+        timer--;
+        timerEl.textContent = timer;
+        if (timer <= 0) {
+            clearInterval(interval);
+            // 超时：自动随机选
+            if (!selectedCrystals.A) {
+                var rA = divinePool[Math.floor(Math.random() * divinePool.length)];
+                selectedCrystals.A = { id: rA, quality: 'full' };
+            }
+            if (!selectedCrystals.B) {
+                var rB = divinePool[Math.floor(Math.random() * divinePool.length)];
+                selectedCrystals.B = { id: rB, quality: 'full' };
+            }
+            overlay.style.display = 'none';
+            showBlessingResult(mapAId, mapBId);
+        }
+    }, 1000);
+    
+    // 双方都选好后提前确认
+    var checkReady = setInterval(function() {
+        if (selectedCrystals.A && selectedCrystals.B && timer > 0) {
+            clearInterval(interval);
+            clearInterval(checkReady);
+            setTimeout(function() {
+                overlay.style.display = 'none';
+                showBlessingResult(mapAId, mapBId);
+            }, 600);
+        }
+    }, 300);
+}
+
+// 显示天神赐福结果并开始决胜局
+function showBlessingResult(mapAId, mapBId) {
+    var aCry = selectedCrystals.A ? CRYSTALS[selectedCrystals.A.id] : null;
+    var bCry = selectedCrystals.B ? CRYSTALS[selectedCrystals.B.id] : null;
+    
+    var msg = '🙏 天神赐福！\n';
+    msg += 'A队: ' + (aCry ? aCry.icon + ' ' + aCry.name : '随机') + ' (完整版)\n';
+    msg += 'B队: ' + (bCry ? bCry.icon + ' ' + bCry.name : '随机') + ' (完整版)';
+    showBanner(msg, 3, '#ffd700');
+    
+    console.log('[TIEBREAK] 天神赐福: A=' + (aCry ? aCry.id : '?') + ', B=' + (bCry ? bCry.id : '?'));
     
     setTimeout(function() {
         startFusionDecider(mapAId, mapBId);
-    }, 4000);
+    }, 3000);
 }
 
 // 开始融合决胜局
@@ -3471,8 +3726,8 @@ function endMatch(winner) {
     gamePhase = 'ended';
     realRoundActive = false;
     
-    // 播放胜利音效
-    sfxVictory(winner);
+    // 播放胜利音效（战平不播放）
+    if (winner !== 'tie' && typeof sfxVictory === 'function') sfxVictory(winner);
     
     // 收集虚回战绩
     var vWinsA = 0, vWinsB = 0;
@@ -3574,7 +3829,7 @@ function updateRealPhase(dt) {
         }
         if (aliveA > aliveB) endRealRound('A');
         else if (aliveB > aliveA) endRealRound('B');
-        else endRealRound(Math.random() < 0.5 ? 'A' : 'B');
+        else endRealRound('tie'); // 存活人数相同 → 战平
     }
 }
 
@@ -3584,12 +3839,19 @@ function updateRespawnQueue(dt) {
         respawnQueue[i].timer -= dt;
         if (respawnQueue[i].timer <= 0) {
             var u = respawnQueue[i].unit;
-            // 在己方复活区随机位置复活（A队左下，B队右上）
+            // 决胜局：己方半图随机位置；普通实回合：己方复活区
             var spawnArea;
+            var isTiebreak = (gamePhase === 'tiebreak');
             if (u.team === 'A') {
-                spawnArea = { x: 2 * TILE, y: (MAP_H - 8) * TILE, w: 8 * TILE, h: 6 * TILE };
+                // A队 = 左下半图
+                spawnArea = isTiebreak
+                    ? { x: 1 * TILE, y: (MAP_H / 2) * TILE, w: (MAP_W / 2 - 1) * TILE, h: (MAP_H / 2 - 2) * TILE }
+                    : { x: 2 * TILE, y: (MAP_H - 8) * TILE, w: 8 * TILE, h: 6 * TILE };
             } else {
-                spawnArea = { x: (MAP_W - 10) * TILE, y: 1 * TILE, w: 8 * TILE, h: 6 * TILE };
+                // B队 = 右上半图
+                spawnArea = isTiebreak
+                    ? { x: (MAP_W / 2) * TILE, y: 1 * TILE, w: (MAP_W / 2 - 1) * TILE, h: (MAP_H / 2 - 2) * TILE }
+                    : { x: (MAP_W - 10) * TILE, y: 1 * TILE, w: 8 * TILE, h: 6 * TILE };
             }
 
             // 查找无碰撞的复活位置（最多尝试30次）
@@ -3649,8 +3911,10 @@ function onUnitDeath(unit, killerTeam) {
     // 增加死亡计数
     deathCount[unit.team]++;
 
-    // 计算复活等待时间（累加）
-    var waitTime = gamePhase === 'tiebreak' ? 3 : deathCount[unit.team] * 5;
+    // 计算复活等待时间：
+    // - 决胜局：0秒立即复活（己方半图随机位置）
+    // - 普通实回合：累加等待（第N死 = N*5秒）
+    var waitTime = gamePhase === 'tiebreak' ? 0 : deathCount[unit.team] * 5;
 
     // 加入复活队列
     respawnQueue.push({
@@ -3659,21 +3923,16 @@ function onUnitDeath(unit, killerTeam) {
         deathOrder: deathCount[unit.team]
     });
 
-    console.log('[DEATH] ' + unit.team + '队单位阵亡, 等待' + waitTime + '秒复活');
+    console.log('[DEATH] ' + unit.team + '队单位阵亡, 等待' + waitTime + '秒复活' + (gamePhase === 'tiebreak' ? '（决胜局立即复活）' : ''));
 }
 
-// 检查队伍是否全灭
+// 检查队伍是否全灭（场上无存活角色即判负，不等待复活队列）
 function isTeamWiped(team) {
     var aliveCount = 0;
     for (var i = 0; i < units.length; i++) {
         if (units[i].team === team && units[i].hp > 0) aliveCount++;
     }
-    var respawningCount = 0;
-    for (var j = 0; j < respawnQueue.length; j++) {
-        if (respawnQueue[j].unit.team === team) respawningCount++;
-    }
-
-    return aliveCount === 0 && respawningCount === 0;
+    return aliveCount === 0;
 }
 
 console.log('[CORE] 模块10_round_real v9.2 已加载（超时判负+复活保护+虚晶重激活）');
@@ -4694,8 +4953,11 @@ function gameLoop(now) {
     lastTime = now;
 
     try {
+        // 加载画面期间：角色完全冻结，不更新任何游戏逻辑
+        var isLoading = loadingActive;
+
         // 暂停时只渲染不更新
-        if (!isPaused) {
+        if (!isPaused && !isLoading) {
             // 更新阶段逻辑
             if (gamePhase === 'virtual') {
                 updateVirtualPhase(dt);
@@ -4862,31 +5124,62 @@ window.addEventListener('keydown', function(e) {
         }
     }
 
-    // 测试模式快捷键
+    // ============ 测试模式快捷键 v10.0 ============
     if (testMode) {
+        // Q: 虚回合A队大获全胜 (100:0)
         if (k === 'q' && (gamePhase === 'virtual' || gamePhase === 'intro')) {
-            // A队胜利：设置进度差距确保品质分档正常
-            vRoundProgress.A = 90;
-            vRoundProgress.B = 10;
-            if (captureZone) { captureZone.progA = 90; captureZone.progB = 10; }
+            vRoundProgress.A = 100;
+            vRoundProgress.B = 0;
+            if (captureZone) { captureZone.progA = 100; captureZone.progB = 0; }
             vRoundTimer = 0;
-            showBanner('🔧 虚回：A队胜利', 1.5, '#5599ff');
+            showBanner('🔧 虚回：A队大获全胜！', 1.5, '#5599ff');
         }
+        // E: 虚回合B队大获全胜 (0:100)
         if (k === 'e' && (gamePhase === 'virtual' || gamePhase === 'intro')) {
-            // B队胜利
-            vRoundProgress.A = 10;
-            vRoundProgress.B = 90;
-            if (captureZone) { captureZone.progA = 10; captureZone.progB = 90; }
+            vRoundProgress.A = 0;
+            vRoundProgress.B = 100;
+            if (captureZone) { captureZone.progA = 0; captureZone.progB = 100; }
             vRoundTimer = 0;
-            showBanner('🔧 虚回：B队胜利', 1.5, '#ff5566');
+            showBanner('🔧 虚回：B队大获全胜！', 1.5, '#ff5566');
         }
+        // T: 虚回合战平 (进度相同)
+        if (k === 't' && gamePhase === 'virtual') {
+            vRoundProgress.A = 50;
+            vRoundProgress.B = 50;
+            if (captureZone) { captureZone.progA = 50; captureZone.progB = 50; }
+            vRoundTimer = 0;
+            showBanner('🔧 虚回：双方战平！', 1.5, '#f3c26b');
+        }
+        // Z: 实回合A队获胜 (击杀B队全员)
         if (k === 'z' && gamePhase === 'real' && realRoundActive) {
             units.filter(function(u) { return u.team === 'B' && u.hp > 0; }).forEach(function(u) { u.hp = 0; });
-            showBanner('🔧 实回：A队胜利', 1.5, '#5599ff');
+            showBanner('🔧 实回：A队获胜！', 1.5, '#5599ff');
         }
-        if (k === 'x' && gamePhase === 'real' && realRoundActive) {
+        // C: 实回合B队获胜 (击杀A队全员)
+        if (k === 'c' && gamePhase === 'real' && realRoundActive) {
             units.filter(function(u) { return u.team === 'A' && u.hp > 0; }).forEach(function(u) { u.hp = 0; });
-            showBanner('🔧 实回：B队胜利', 1.5, '#ff5566');
+            showBanner('🔧 实回：B队获胜！', 1.5, '#ff5566');
+        }
+        // V: 实回合战平 (双方存活数相同+超时)
+        if (k === 'v' && gamePhase === 'real' && realRoundActive) {
+            // 确保双方存活数相同
+            var aliveA = units.filter(function(u) { return u.team === 'A' && u.hp > 0; });
+            var aliveB = units.filter(function(u) { return u.team === 'B' && u.hp > 0; });
+            // 让存活多的一方自杀到相同
+            while (aliveA.length > aliveB.length) { aliveA[aliveA.length-1].hp = 0; aliveA.pop(); }
+            while (aliveB.length > aliveA.length) { aliveB[aliveB.length-1].hp = 0; aliveB.pop(); }
+            realRoundTimer = 0;
+            showBanner('🔧 实回：双方战平！', 1.5, '#f3c26b');
+        }
+        // B: 快速跳到虚回合结算（跳过当前虚回合）
+        if (k === 'b' && gamePhase === 'virtual') {
+            vRoundTimer = 0.01;
+            showBanner('🔧 快速结束虚回合...', 1, '#88cc88');
+        }
+        // N: 快速跳到实回合结算（跳过当前实回合）
+        if (k === 'n' && gamePhase === 'real' && realRoundActive) {
+            realRoundTimer = 0.01;
+            showBanner('🔧 快速结束实回合...', 1, '#88cc88');
         }
     }
 });
@@ -4940,7 +5233,7 @@ window.__startGame = function(isTestMode) {
     lastTime = performance.now();
     requestAnimationFrame(gameLoop);
     if (isTestMode) {
-        showBanner('🔧 测试模式 | Q/E:虚回胜负 | Z/X:实回胜负 | F:破墙 | ESC:暂停', 5, '#88cc88');
+        showBanner('🔧 测试模式 | Q/E:虚回A/B胜 | T:虚回战平 | Z/C:实回A/B胜 | V:实回战平 | B:快跳虚回 | N:快跳实回', 6, '#88cc88');
     } else {
         showBanner('🎮 游戏开始！\nESC 暂停 | Tab 计分板 | M 静音', 4, '#88ccff');
     }
@@ -5043,11 +5336,10 @@ function drawStartBg() {
 }
 drawStartBg();
 
-// ============ 地图概念图绘制（像素风精致渲染）============
+// ============ 地图概念图绘制（高质量全屏像素艺术 v10.0）============
+// 代表游戏最终能达到的视觉效果
 function drawMapConceptArt(ctx2, mapId, w, h) {
-    var map = MAPS[mapId];
     ctx2.save();
-
     switch (mapId) {
         case 0: drawConceptAshPlaza(ctx2, w, h); break;
         case 1: drawConceptFrozenAbyss(ctx2, w, h); break;
@@ -5056,449 +5348,628 @@ function drawMapConceptArt(ctx2, mapId, w, h) {
         case 4: drawConceptEchoRuin(ctx2, w, h); break;
         case 5: drawConceptWeaveTemple(ctx2, w, h); break;
     }
-
     ctx2.restore();
 }
 
-// 灰烬广场 — 火山岩浆、焦黑大地
+// ============ 灰烬广场 — 火山岩浆竞技场（静态像素风）============
 function drawConceptAshPlaza(c, w, h) {
-    // 天空：暗红渐变
+    var t = 1.5; // 静态固定帧
+    // 烟雾弥漫的暗红天空
     var sky = c.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#1a0805');
-    sky.addColorStop(0.5, '#2a1008');
-    sky.addColorStop(1, '#1a0500');
+    sky.addColorStop(0, '#0d0200');
+    sky.addColorStop(0.3, '#1a0602');
+    sky.addColorStop(0.6, '#2a0e04');
+    sky.addColorStop(1, '#150400');
     c.fillStyle = sky; c.fillRect(0, 0, w, h);
 
-    // 远景火山轮廓
-    c.fillStyle = '#0d0300';
+    // 太阳/光源（暗红日）
+    var sunX = w*0.7, sunY = h*0.25;
+    var sg = c.createRadialGradient(sunX, sunY, 0, sunX, sunY, w*0.3);
+    sg.addColorStop(0, 'rgba(255,80,20,0.3)');
+    sg.addColorStop(0.3, 'rgba(200,40,10,0.15)');
+    sg.addColorStop(1, 'rgba(100,10,0,0)');
+    c.fillStyle = sg; c.fillRect(0, 0, w, h);
+
+    // 远景火山群
+    c.fillStyle = '#0a0100';
     c.beginPath();
     c.moveTo(0, h*0.55);
-    c.lineTo(w*0.2, h*0.35); c.lineTo(w*0.3, h*0.45);
-    c.lineTo(w*0.45, h*0.3); c.lineTo(w*0.55, h*0.4);
-    c.lineTo(w*0.7, h*0.32); c.lineTo(w*0.85, h*0.42);
-    c.lineTo(w, h*0.5); c.lineTo(w, h); c.lineTo(0, h);
-    c.closePath(); c.fill();
+    c.lineTo(w*0.08, h*0.38); c.lineTo(w*0.18, h*0.48);
+    c.lineTo(w*0.25, h*0.3); c.lineTo(w*0.35, h*0.42);
+    c.lineTo(w*0.48, h*0.22); c.lineTo(w*0.58, h*0.35);
+    c.lineTo(w*0.68, h*0.28); c.lineTo(w*0.78, h*0.38);
+    c.lineTo(w*0.88, h*0.32); c.lineTo(w, h*0.48);
+    c.lineTo(w, h); c.lineTo(0, h); c.closePath(); c.fill();
 
-    // 火山口发光
-    var glow = c.createRadialGradient(w*0.45, h*0.3, 0, w*0.45, h*0.3, w*0.15);
-    glow.addColorStop(0, 'rgba(255,120,30,0.4)');
-    glow.addColorStop(1, 'rgba(255,120,30,0)');
-    c.fillStyle = glow; c.fillRect(0, 0, w, h);
+    // 火山口岩浆光芒
+    var glow1 = c.createRadialGradient(w*0.48, h*0.22, 0, w*0.48, h*0.22, w*0.12);
+    glow1.addColorStop(0, 'rgba(255,140,30,0.5)');
+    glow1.addColorStop(0.4, 'rgba(255,80,10,0.2)');
+    glow1.addColorStop(1, 'rgba(255,40,0,0)');
+    c.fillStyle = glow1; c.fillRect(w*0.3, h*0.05, w*0.4, h*0.4);
 
-    // 地面焦黑
-    c.fillStyle = '#1a0a05'; c.fillRect(0, h*0.6, w, h*0.4);
+    // 火山喷出火星
+    for (var s = 0; s < 15; s++) {
+        var se = (s*23 + t*0.7) % 3;
+        var spx = w*0.48 + Math.sin(s+t)*w*0.05;
+        var spy = h*0.22 - se*25;
+        var sa = 1 - se/3;
+        if (sa > 0) {
+            c.fillStyle = 'rgba(255,180,50,' + sa*0.8 + ')';
+            c.shadowBlur = 4; c.shadowColor = '#ff8833';
+            c.fillRect(spx, spy, 3, 3);
+        }
+    }
+    c.shadowBlur = 0;
 
-    // 中央岩浆祭坛
-    var lavaY = h * 0.72;
-    var lavaW = w * 0.4;
-    var lavaH = h * 0.12;
-    var lavaX = (w - lavaW) / 2;
+    // 焦黑地面
+    var gndG = c.createLinearGradient(0, h*0.6, 0, h);
+    gndG.addColorStop(0, '#1a0a04');
+    gndG.addColorStop(0.3, '#120502');
+    gndG.addColorStop(1, '#0a0200');
+    c.fillStyle = gndG; c.fillRect(0, h*0.6, w, h*0.4);
 
-    // 岩浆外光晕
-    var lg = c.createRadialGradient(w/2, lavaY + lavaH/2, 0, w/2, lavaY + lavaH/2, lavaW * 0.8);
-    lg.addColorStop(0, 'rgba(255,80,20,0.3)');
-    lg.addColorStop(0.5, 'rgba(255,60,10,0.15)');
-    lg.addColorStop(1, 'rgba(255,40,0,0)');
-    c.fillStyle = lg; c.fillRect(0, 0, w, h);
+    // 中央竞技场 — 岩浆祭坛
+    var ax = w*0.15, ay = h*0.62, aw = w*0.7, ah = h*0.28;
+    // 祭坛底座
+    c.fillStyle = '#180600';
+    c.fillRect(ax, ay, aw, ah);
+    c.strokeStyle = 'rgba(255,80,20,0.4)';
+    c.lineWidth = 3;
+    c.strokeRect(ax, ay, aw, ah);
 
-    // 岩浆本体（像素方块拼贴）
-    var t = performance.now() / 500;
-    for (var py = 0; py < lavaH; py += 4) {
-        for (var px = 0; px < lavaW; px += 4) {
-            var n = Math.sin(px * 0.1 + py * 0.05 + t) * 0.5 + 0.5;
-            var r = 200 + n * 55;
-            var g = 40 + n * 80;
-            c.fillStyle = 'rgb(' + Math.floor(r) + ',' + Math.floor(g) + ',10)';
-            c.fillRect(lavaX + px, lavaY + py, 4, 4);
+    // 祭坛内部岩浆池
+    var lx = ax + 20, ly = ay + 20, lw = aw - 40, lh = ah - 40;
+    // 岩浆动态像素
+    for (var py = 0; py < lh; py += 6) {
+        for (var px = 0; px < lw; px += 6) {
+            var n = Math.sin(px*0.08 + py*0.04 + t*2) * 0.5 + 0.5;
+            var r = 180 + n*75, g = 20 + n*100, b = n*20;
+            c.fillStyle = 'rgb('+Math.floor(r)+','+Math.floor(g)+','+Math.floor(b)+')';
+            c.fillRect(lx+px, ly+py, 6, 6);
         }
     }
 
-    // 岩浆裂缝
-    c.strokeStyle = 'rgba(255,150,50,0.6)';
-    c.lineWidth = 2;
-    for (var f = 0; f < 5; f++) {
-        c.beginPath();
-        var fx = w * (0.1 + f * 0.2);
-        c.moveTo(fx, h * 0.85);
-        c.quadraticCurveTo(fx + 20, h * 0.9, fx + 40, h);
-        c.stroke();
+    // 岩浆热浪光晕
+    var lg = c.createRadialGradient(w/2, ay+ah/2, 0, w/2, ay+ah/2, aw*0.5);
+    lg.addColorStop(0, 'rgba(255,60,10,0.2)');
+    lg.addColorStop(1, 'rgba(255,30,0,0)');
+    c.fillStyle = lg; c.fillRect(0, 0, w, h);
+
+    // 四角石柱
+    for (var col = 0; col < 4; col++) {
+        var colX = [ax-10, ax+aw-16, ax-10, ax+aw-16][col];
+        var colY = [ay-30, ay-30, ay+ah, ay+ah][col];
+        c.fillStyle = '#1a0804';
+        c.fillRect(colX, colY, 26, 40);
+        c.fillStyle = '#2a1008';
+        c.fillRect(colX+3, colY, 20, 8);
+        // 柱顶火把
+        var flameY = colY + Math.sin(t*5+col)*2;
+        c.fillStyle = 'rgba(255,150,40,0.8)';
+        c.shadowBlur = 8; c.shadowColor = '#ff6633';
+        c.beginPath(); c.arc(colX+13, flameY, 5, 0, Math.PI*2); c.fill();
+    }
+    c.shadowBlur = 0;
+
+    // 飘散火星（大气效果）
+    for (var e = 0; e < 40; e++) {
+        var ex = (e*47 + t*25) % w;
+        var ey = h*0.1 + (e*31 + t*40) % (h*0.7);
+        c.fillStyle = 'rgba(255,140,30,' + (0.1 + Math.sin(e+t)*0.15) + ')';
+        c.fillRect(ex, ey, 2, 2);
     }
 
-    // 飘散火星粒子
-    for (var sp = 0; sp < 20; sp++) {
-        var sx = w/2 + (Math.sin(t + sp) * lavaW * 0.4);
-        var sy = lavaY - ((t * 30 + sp * 15) % (h * 0.5));
-        c.fillStyle = 'rgba(255,' + (100 + Math.sin(sp) * 80) + ',30,' + (0.8 - sp * 0.03) + ')';
-        c.fillRect(sx, sy, 3, 3);
-    }
-
-    // 使灵「烬」光点
-    c.fillStyle = 'rgba(255,180,80,0.8)';
-    c.shadowBlur = 15; c.shadowColor = '#ff8833';
-    c.beginPath(); c.arc(w*0.5, h*0.25, 4, 0, Math.PI*2); c.fill();
+    // 使灵「烬」— 火焰之灵
+    var spX = w*0.5, spY = h*0.18;
+    var spGlow = c.createRadialGradient(spX, spY, 0, spX, spY, 30);
+    spGlow.addColorStop(0, 'rgba(255,200,60,0.9)');
+    spGlow.addColorStop(0.5, 'rgba(255,120,30,0.4)');
+    spGlow.addColorStop(1, 'rgba(255,60,10,0)');
+    c.fillStyle = spGlow;
+    c.beginPath(); c.arc(spX, spY, 30, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#ffcc44';
+    c.shadowBlur = 20; c.shadowColor = '#ffaa33';
+    c.beginPath(); c.arc(spX, spY, 6+Math.sin(t*3)*1.5, 0, Math.PI*2); c.fill();
     c.shadowBlur = 0;
 }
 
-// 永冻深渊 — 冰川冰面
+// ============ 永冻深渊 — 极光冰川战场（静态像素风）============
 function drawConceptFrozenAbyss(c, w, h) {
+    var t = 1.5; // 静态固定帧
+    // 深空渐变
     var sky = c.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#0a1520');
-    sky.addColorStop(0.5, '#0e2030');
-    sky.addColorStop(1, '#081218');
+    sky.addColorStop(0, '#020a14');
+    sky.addColorStop(0.4, '#061828');
+    sky.addColorStop(0.7, '#0a2035');
+    sky.addColorStop(1, '#040e18');
     c.fillStyle = sky; c.fillRect(0, 0, w, h);
 
-    // 极光
-    var t = performance.now() / 2000;
-    c.save();
-    c.globalAlpha = 0.15;
-    for (var a = 0; a < 3; a++) {
-        var ag = c.createLinearGradient(0, h*0.1, w, h*0.3);
-        ag.addColorStop(0, 'rgba(100,180,220,0)');
-        ag.addColorStop(0.5, ['rgba(80,180,255,0.4)','rgba(120,220,200,0.3)','rgba(150,200,255,0.3)'][a]);
-        ag.addColorStop(1, 'rgba(80,180,220,0)');
+    // 星空
+    for (var st = 0; st < 80; st++) {
+        var sx = (st*73 + 37) % w, sy = (st*47) % (h*0.4);
+        var twinkle = 0.3 + Math.sin(t*3 + st)*0.3;
+        c.fillStyle = 'rgba(200,230,255,' + twinkle + ')';
+        c.fillRect(sx, sy, 1.5, 1.5);
+    }
+
+    // 极光 — 多层流动光带
+    for (var a = 0; a < 4; a++) {
+        c.save();
+        c.globalAlpha = 0.08 + a*0.02;
+        var ag = c.createLinearGradient(0, h*0.05, 0, h*0.35);
+        var colors = ['#44ccff','#88ddff','#66aaff','#aaeeff'];
+        ag.addColorStop(0, 'rgba(0,0,0,0)');
+        ag.addColorStop(0.5, colors[a]);
+        ag.addColorStop(1, 'rgba(0,0,0,0)');
         c.fillStyle = ag;
         c.beginPath();
-        c.moveTo(0, h*(0.15 + a*0.05));
-        for (var x = 0; x <= w; x += 20) {
-            c.lineTo(x, h*(0.15+a*0.05) + Math.sin(x*0.01 + t + a) * 25);
+        c.moveTo(0, h*(0.08+a*0.04));
+        for (var x = 0; x <= w; x += 15) {
+            c.lineTo(x, h*(0.08+a*0.04) + Math.sin(x*0.008 + t*0.5 + a*1.2) * 30 + Math.cos(x*0.015 + t*0.3)*15);
         }
-        c.lineTo(w, h*0.4); c.lineTo(0, h*0.4);
-        c.closePath(); c.fill();
+        c.lineTo(w, h*0.4); c.lineTo(0, h*0.4); c.closePath(); c.fill();
+        c.restore();
     }
-    c.restore();
 
-    // 冰山远景
-    c.fillStyle = '#0a1820';
+    // 远景冰山
+    c.fillStyle = '#061420';
     c.beginPath();
     c.moveTo(0, h*0.5);
-    c.lineTo(w*0.15, h*0.25); c.lineTo(w*0.25, h*0.4);
-    c.lineTo(w*0.4, h*0.2); c.lineTo(w*0.5, h*0.35);
-    c.lineTo(w*0.65, h*0.22); c.lineTo(w*0.8, h*0.38);
-    c.lineTo(w*0.9, h*0.28); c.lineTo(w, h*0.45);
+    c.lineTo(w*0.1, h*0.2); c.lineTo(w*0.18, h*0.35);
+    c.lineTo(w*0.3, h*0.15); c.lineTo(w*0.38, h*0.28);
+    c.lineTo(w*0.5, h*0.12); c.lineTo(w*0.58, h*0.25);
+    c.lineTo(w*0.7, h*0.18); c.lineTo(w*0.8, h*0.3);
+    c.lineTo(w*0.9, h*0.22); c.lineTo(w, h*0.4);
     c.lineTo(w, h); c.lineTo(0, h); c.closePath(); c.fill();
 
     // 冰面
-    var iceY = h * 0.55;
-    var ig = c.createLinearGradient(0, iceY, 0, h);
-    ig.addColorStop(0, '#1a3045');
-    ig.addColorStop(0.5, '#0e2030');
-    ig.addColorStop(1, '#081218');
-    c.fillStyle = ig; c.fillRect(0, iceY, w, h - iceY);
+    var iceG = c.createLinearGradient(0, h*0.55, 0, h);
+    iceG.addColorStop(0, '#1a3a50');
+    iceG.addColorStop(0.3, '#0e2535');
+    iceG.addColorStop(1, '#061420');
+    c.fillStyle = iceG; c.fillRect(0, h*0.55, w, h*0.45);
 
-    // 冰面裂纹
-    c.strokeStyle = 'rgba(120,200,255,0.2)';
-    c.lineWidth = 1;
-    for (var cr = 0; cr < 12; cr++) {
-        c.beginPath();
-        var cx = (cr / 12) * w;
-        c.moveTo(cx, iceY + 10);
-        c.lineTo(cx + Math.sin(cr) * 30, h);
-        c.stroke();
+    // 冰面反射光
+    c.fillStyle = 'rgba(100,180,220,0.03)';
+    for (var rx = 0; rx < w; rx += 30) {
+        c.fillRect(rx, h*0.55, 15, h*0.15);
     }
 
     // 中央冰晶祭坛
-    var cx2 = w / 2, cy2 = h * 0.68;
-    c.save();
-    c.translate(cx2, cy2);
-    c.rotate(t * 0.3);
-    c.fillStyle = 'rgba(100,200,255,0.15)';
-    c.beginPath();
+    var cx = w/2, cy = h*0.7;
+    c.save(); c.translate(cx, cy);
+    // 冰晶底座
+    var bg = c.createRadialGradient(0, 0, 0, 0, 0, 80);
+    bg.addColorStop(0, 'rgba(120,200,240,0.2)');
+    bg.addColorStop(1, 'rgba(40,100,160,0)');
+    c.fillStyle = bg; c.beginPath(); c.arc(0, 0, 80, 0, Math.PI*2); c.fill();
+    // 六角冰晶
+    c.rotate(t*0.2);
     for (var sp = 0; sp < 6; sp++) {
-        var a = (sp / 6) * Math.PI * 2;
-        c.lineTo(Math.cos(a) * 60, Math.sin(a) * 60);
-        a += Math.PI / 6;
-        c.lineTo(Math.cos(a) * 25, Math.sin(a) * 25);
+        var a1 = (sp/6)*Math.PI*2, a2 = a1 + Math.PI/6;
+        c.strokeStyle = 'rgba(150,220,255,' + (0.3 + Math.sin(t*2+sp)*0.2) + ')';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(Math.cos(a1)*55, Math.sin(a1)*55);
+        c.lineTo(Math.cos(a2)*20, Math.sin(a2)*20);
+        c.stroke();
+        // 顶点光点
+        c.fillStyle = 'rgba(180,230,255,0.6)';
+        c.beginPath(); c.arc(Math.cos(a1)*55, Math.sin(a1)*55, 3, 0, Math.PI*2); c.fill();
     }
-    c.closePath(); c.fill();
-    c.strokeStyle = 'rgba(150,220,255,0.5)';
-    c.lineWidth = 1.5; c.stroke();
     c.restore();
 
-    // 雪花
-    for (var sn = 0; sn < 40; sn++) {
-        var sx2 = (sn * 37 + t * 20) % w;
-        var sy2 = (sn * 53 + t * 30) % h;
-        c.fillStyle = 'rgba(200,230,255,' + (0.3 + (sn%5)*0.1) + ')';
-        c.fillRect(sx2, sy2, 2, 2);
+    // 冰面裂纹
+    c.strokeStyle = 'rgba(100,180,220,0.15)';
+    c.lineWidth = 1;
+    for (var cr = 0; cr < 16; cr++) {
+        c.beginPath();
+        var crX = cr/16*w;
+        c.moveTo(crX, h*0.58);
+        c.quadraticCurveTo(crX+Math.sin(cr)*25, h*0.8, crX+Math.cos(cr)*30, h);
+        c.stroke();
     }
+
+    // 雪花飘落
+    for (var sn = 0; sn < 60; sn++) {
+        var snX = (sn*37 + Math.sin(t+sn)*40) % w;
+        var snY = (sn*53 + t*35) % (h+20) - 20;
+        c.fillStyle = 'rgba(200,230,255,' + (0.15 + (sn%6)*0.1) + ')';
+        c.fillRect(snX, snY, 2+sn%3, 2+sn%3);
+    }
+
+    // 使灵「寂」— 冰晶之灵
+    var spX = w*0.5, spY = h*0.15;
+    var spGlow = c.createRadialGradient(spX, spY, 0, spX, spY, 25);
+    spGlow.addColorStop(0, 'rgba(180,230,255,0.9)');
+    spGlow.addColorStop(1, 'rgba(80,180,220,0)');
+    c.fillStyle = spGlow; c.beginPath(); c.arc(spX, spY, 25, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#aaddff';
+    c.shadowBlur = 18; c.shadowColor = '#88ccff';
+    c.beginPath(); c.arc(spX, spY, 5+Math.sin(t*4)*1, 0, Math.PI*2); c.fill();
+    c.shadowBlur = 0;
 }
 
-// 虚空猎场 — 紫色裂缝
+// ============ 虚空猎场 — 紫色能量裂缝战场（静态像素风）============
 function drawConceptVoidHunt(c, w, h) {
-    var sky = c.createRadialGradient(w/2, h/2, 0, w/2, h/2, w*0.7);
-    sky.addColorStop(0, '#15082a');
-    sky.addColorStop(0.5, '#0a0418');
-    sky.addColorStop(1, '#020108');
+    var t = 1.5; // 静态固定帧
+    // 深紫虚空
+    var sky = c.createRadialGradient(w/2, h/2, 0, w/2, h/2, w*0.8);
+    sky.addColorStop(0, '#180830');
+    sky.addColorStop(0.3, '#0c0418');
+    sky.addColorStop(0.6, '#060210');
+    sky.addColorStop(1, '#020005');
     c.fillStyle = sky; c.fillRect(0, 0, w, h);
 
-    var t = performance.now() / 800;
-
-    // 虚空裂缝（中央）
-    c.save();
-    c.translate(w/2, h/2);
-    var fg = c.createRadialGradient(0, 0, 0, 0, 0, w*0.25);
-    fg.addColorStop(0, 'rgba(180,60,255,0.5)');
-    fg.addColorStop(0.4, 'rgba(120,30,200,0.3)');
-    fg.addColorStop(0.7, 'rgba(80,10,120,0.1)');
-    fg.addColorStop(1, 'rgba(40,0,80,0)');
-    c.fillStyle = fg;
-    c.beginPath();
-    c.arc(0, 0, w*0.25, 0, Math.PI*2);
-    c.fill();
-
-    // 裂缝边缘能量弧
-    c.strokeStyle = 'rgba(200,100,255,0.6)';
-    c.lineWidth = 2;
-    for (var ar = 0; ar < 3; ar++) {
+    // 星云漩涡
+    c.save(); c.translate(w/2, h/2); c.rotate(t*0.15);
+    for (var r = 0; r < 3; r++) {
+        c.strokeStyle = 'rgba(150,60,220,' + (0.08 - r*0.02) + ')';
+        c.lineWidth = 1;
         c.beginPath();
-        var r = w*0.15 + ar*15 + Math.sin(t + ar) * 8;
-        for (var a = 0; a < Math.PI*2; a += 0.1) {
-            var rr = r + Math.sin(a*5 + t*2) * 5;
-            var px = Math.cos(a) * rr, py = Math.sin(a) * rr;
-            if (a === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        for (var a = 0; a < Math.PI*4; a += 0.1) {
+            var rr = 30 + a*20 + r*40 + Math.sin(a*3+t)*8;
+            var px = Math.cos(a)*rr, py = Math.sin(a)*rr;
+            if (a===0) c.moveTo(px, py); else c.lineTo(px, py);
         }
-        c.closePath();
         c.stroke();
+    }
+    c.restore();
+
+    // 中央虚空裂缝
+    c.save(); c.translate(w/2, h/2);
+    // 裂缝外光晕
+    var fg = c.createRadialGradient(0, 0, 0, 0, 0, w*0.3);
+    fg.addColorStop(0, 'rgba(180,80,255,0.4)');
+    fg.addColorStop(0.4, 'rgba(100,20,200,0.2)');
+    fg.addColorStop(0.7, 'rgba(60,10,120,0.05)');
+    fg.addColorStop(1, 'rgba(30,0,60,0)');
+    c.fillStyle = fg; c.beginPath(); c.arc(0, 0, w*0.3, 0, Math.PI*2); c.fill();
+
+    // 裂缝锯齿边缘
+    for (var ar = 0; ar < 4; ar++) {
+        c.strokeStyle = 'rgba(200,120,255,' + (0.5 - ar*0.1) + ')';
+        c.lineWidth = 3-ar;
+        c.beginPath();
+        var br = w*0.1 + ar*20 + Math.sin(t+ar)*5;
+        for (var a = 0; a < Math.PI*2; a += 0.05) {
+            var jr = br + Math.sin(a*8 + t*2)*8 + Math.cos(a*5 + t)*5;
+            var px = Math.cos(a)*jr, py = Math.sin(a)*jr;
+            if (a===0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.closePath(); c.stroke();
     }
 
     // 裂缝核心
-    c.fillStyle = 'rgba(220,150,255,0.8)';
-    c.shadowBlur = 30; c.shadowColor = '#cc66ff';
-    c.beginPath();
-    c.arc(0, 0, 8 + Math.sin(t*3) * 3, 0, Math.PI*2);
-    c.fill();
-    c.shadowBlur = 0;
+    var cg = c.createRadialGradient(0, 0, 0, 0, 0, 20);
+    cg.addColorStop(0, 'rgba(240,200,255,0.9)');
+    cg.addColorStop(0.5, 'rgba(180,100,255,0.5)');
+    cg.addColorStop(1, 'rgba(100,40,200,0)');
+    c.fillStyle = cg; c.beginPath(); c.arc(0, 0, 20+Math.sin(t*5)*4, 0, Math.PI*2); c.fill();
     c.restore();
 
-    // 浮空平台（四角）
-    c.fillStyle = 'rgba(60,30,80,0.6)';
-    c.strokeStyle = 'rgba(150,80,200,0.4)';
-    c.lineWidth = 1;
-    var plats = [[0.1,0.7],[0.9,0.7],[0.15,0.3],[0.85,0.3]];
+    // 四角浮空平台
+    var plats = [[0.08,0.65],[0.92,0.65],[0.08,0.25],[0.92,0.25],[0.5,0.85]];
     for (var pi = 0; pi < plats.length; pi++) {
-        var px = w * plats[pi][0], py = h * plats[pi][1];
-        c.beginPath();
-        c.ellipse(px, py, 40, 12, 0, 0, Math.PI*2);
-        c.fill(); c.stroke();
+        var px = w*plats[pi][0], py = h*plats[pi][1];
+        // 平台底
+        c.fillStyle = 'rgba(40,20,60,0.7)';
+        c.strokeStyle = 'rgba(120,60,180,0.5)';
+        c.lineWidth = 2;
+        c.beginPath(); c.ellipse(px, py, 50, 15, 0, 0, Math.PI*2); c.fill(); c.stroke();
+        // 平台光
+        var pg = c.createRadialGradient(px, py-5, 0, px, py-5, 30);
+        pg.addColorStop(0, 'rgba(200,140,255,0.2)');
+        pg.addColorStop(1, 'rgba(100,40,200,0)');
+        c.fillStyle = pg; c.beginPath(); c.ellipse(px, py-5, 30, 10, 0, 0, Math.PI*2); c.fill();
     }
 
-    // 能量粒子
-    for (var pp = 0; pp < 30; pp++) {
-        var pa = pp * 0.21 + t;
-        var pr = w*0.1 + (pp%5) * 15;
-        var ppx = w/2 + Math.cos(pa) * pr;
-        var ppy = h/2 + Math.sin(pa) * pr;
-        c.fillStyle = 'rgba(200,120,255,' + (0.3 + Math.sin(t+pp)*0.2) + ')';
-        c.fillRect(ppx, ppy, 2, 2);
+    // 能量粒子环
+    for (var pp = 0; pp < 50; pp++) {
+        var pa = pp*0.126 + t*0.5;
+        var pr = w*0.12 + (pp%8)*18 + Math.sin(t+pp)*5;
+        var ppx = w/2 + Math.cos(pa)*pr;
+        var ppy = h/2 + Math.sin(pa)*pr;
+        c.fillStyle = 'rgba(200,140,255,' + (0.2 + Math.sin(t*3+pp)*0.25) + ')';
+        c.shadowBlur = 3; c.shadowColor = '#aa66ff';
+        c.fillRect(ppx, ppy, 2.5, 2.5);
     }
+    c.shadowBlur = 0;
+
+    // 使灵「噬」— 虚空之灵
+    var spX = w*0.5, spY = h*0.12;
+    var spGlow = c.createRadialGradient(spX, spY, 0, spX, spY, 22);
+    spGlow.addColorStop(0, 'rgba(220,180,255,0.9)');
+    spGlow.addColorStop(1, 'rgba(120,60,200,0)');
+    c.fillStyle = spGlow; c.beginPath(); c.arc(spX, spY, 22, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#ddaaff';
+    c.shadowBlur = 16; c.shadowColor = '#cc88ff';
+    c.beginPath(); c.arc(spX, spY, 5+Math.sin(t*6)*1, 0, Math.PI*2); c.fill();
+    c.shadowBlur = 0;
 }
 
-// 深渊螺旋 — 深海触手
+// ============ 深渊螺旋 — 深海触手竞技场（静态像素风）============
 function drawConceptAbyssSpiral(c, w, h) {
+    var t = 1.5; // 静态固定帧
+    // 深海渐变
     var sky = c.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#051518');
-    sky.addColorStop(0.5, '#0a2530');
+    sky.addColorStop(0, '#020e14');
+    sky.addColorStop(0.3, '#041a24');
+    sky.addColorStop(0.6, '#0a2a38');
     sky.addColorStop(1, '#020a0e');
     c.fillStyle = sky; c.fillRect(0, 0, w, h);
 
-    var t = performance.now() / 1000;
-
-    // 水波纹
-    c.strokeStyle = 'rgba(40,120,140,0.15)';
-    c.lineWidth = 1;
-    for (var ri = 0; ri < 8; ri++) {
-        c.beginPath();
-        c.arc(w/2, h/2, ri * 40 + Math.sin(t + ri) * 10, 0, Math.PI*2);
-        c.stroke();
+    // 水面光柱（从上方射入）
+    for (var lb = 0; lb < 5; lb++) {
+        var lbX = w*(0.1 + lb*0.2);
+        var lg = c.createLinearGradient(lbX, 0, lbX, h*0.7);
+        lg.addColorStop(0, 'rgba(60,180,200,0.08)');
+        lg.addColorStop(0.5, 'rgba(40,140,160,0.03)');
+        lg.addColorStop(1, 'rgba(20,80,100,0)');
+        c.fillStyle = lg; c.beginPath();
+        c.moveTo(lbX-15, 0); c.lineTo(lbX+15, 0);
+        c.lineTo(lbX+40, h*0.7); c.lineTo(lbX-40, h*0.7);
+        c.closePath(); c.fill();
     }
 
     // 螺旋走道
-    c.save();
-    c.translate(w/2, h/2);
-    c.strokeStyle = 'rgba(30,100,120,0.4)';
-    c.lineWidth = 3;
-    for (var sp = 0; sp < 3; sp++) {
+    c.save(); c.translate(w/2, h/2);
+    for (var sp = 0; sp < 4; sp++) {
+        c.strokeStyle = 'rgba(30,120,140,' + (0.3 - sp*0.05) + ')';
+        c.lineWidth = 4-sp;
         c.beginPath();
-        for (var a = 0; a < Math.PI * 4; a += 0.05) {
-            var r = 20 + a * 18 + sp * 30;
-            var px = Math.cos(a + t * 0.2 + sp) * r;
-            var py = Math.sin(a + t * 0.2 + sp) * r;
-            if (a === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        for (var a = 0; a < Math.PI*4.5; a += 0.04) {
+            var r = 15 + a*20 + sp*35;
+            var px = Math.cos(a + t*0.2 + sp*0.5)*r;
+            var py = Math.sin(a + t*0.2 + sp*0.5)*r;
+            if (a===0) c.moveTo(px, py); else c.lineTo(px, py);
         }
         c.stroke();
     }
     c.restore();
 
-    // 中央触手
-    c.save();
-    c.translate(w/2, h/2);
-    for (var te = 0; te < 6; te++) {
-        var ta = (te / 6) * Math.PI * 2 + t * 0.3;
-        c.strokeStyle = 'rgba(40,150,160,0.5)';
-        c.lineWidth = 4;
-        c.beginPath();
-        c.moveTo(0, 0);
-        for (var seg = 0; seg < 8; seg++) {
-            var segR = seg * 12;
-            var sw = Math.sin(t*2 + te + seg*0.5) * 8;
-            c.lineTo(Math.cos(ta) * segR + sw, Math.sin(ta) * segR + sw);
+    // 深渊核心
+    var cg = c.createRadialGradient(w/2, h/2, 0, w/2, h/2, 50);
+    cg.addColorStop(0, 'rgba(40,180,200,0.7)');
+    cg.addColorStop(0.4, 'rgba(20,120,150,0.3)');
+    cg.addColorStop(1, 'rgba(10,60,80,0)');
+    c.fillStyle = cg; c.beginPath(); c.arc(w/2, h/2, 50, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#44ccdd';
+    c.shadowBlur = 25; c.shadowColor = '#22aacc';
+    c.beginPath(); c.arc(w/2, h/2, 8+Math.sin(t*4)*2, 0, Math.PI*2); c.fill();
+    c.shadowBlur = 0;
+
+    // 触手从核心伸出
+    c.save(); c.translate(w/2, h/2);
+    for (var te = 0; te < 8; te++) {
+        var ta = (te/8)*Math.PI*2 + t*0.4;
+        c.strokeStyle = 'rgba(30,160,180,0.5)';
+        c.lineWidth = 5;
+        c.lineCap = 'round';
+        c.beginPath(); c.moveTo(0, 0);
+        for (var seg = 0; seg < 10; seg++) {
+            var segR = seg*15;
+            var sw = Math.sin(t*3+te+seg*0.4)*10;
+            c.lineTo(Math.cos(ta)*segR+sw, Math.sin(ta)*segR+sw);
         }
         c.stroke();
+        // 触手尖端
+        var tipX = Math.cos(ta)*150+Math.sin(t*3+te+3)*10;
+        var tipY = Math.sin(ta)*150+Math.sin(t*3+te+3)*10;
+        c.fillStyle = 'rgba(60,200,220,0.7)';
+        c.beginPath(); c.arc(tipX, tipY, 4, 0, Math.PI*2); c.fill();
     }
-
-    // 深渊核心
-    var dg = c.createRadialGradient(0, 0, 0, 0, 0, 30);
-    dg.addColorStop(0, 'rgba(60,200,220,0.6)');
-    dg.addColorStop(1, 'rgba(20,80,100,0)');
-    c.fillStyle = dg;
-    c.beginPath(); c.arc(0, 0, 30, 0, Math.PI*2); c.fill();
     c.restore();
 
     // 气泡
-    for (var bb = 0; bb < 15; bb++) {
-        var bx = (bb * 71 + t * 15) % w;
-        var by = h - ((bb * 53 + t * 40) % h);
-        c.fillStyle = 'rgba(100,200,220,' + (0.15 + (bb%4)*0.05) + ')';
-        c.beginPath(); c.arc(bx, by, 2 + bb%3, 0, Math.PI*2); c.fill();
+    for (var bb = 0; bb < 30; bb++) {
+        var bx = (bb*61 + t*20 + Math.sin(bb)*30) % w;
+        var by = h - ((bb*43 + t*35) % h);
+        c.fillStyle = 'rgba(120,210,230,' + (0.1 + (bb%5)*0.06) + ')';
+        c.beginPath(); c.arc(bx, by, 2+bb%3, 0, Math.PI*2); c.fill();
     }
+
+    // 使灵「渊」— 深海之灵
+    var spX = w*0.5, spY = h*0.1;
+    var spGlow = c.createRadialGradient(spX, spY, 0, spX, spY, 20);
+    spGlow.addColorStop(0, 'rgba(80,220,240,0.9)');
+    spGlow.addColorStop(1, 'rgba(30,140,180,0)');
+    c.fillStyle = spGlow; c.beginPath(); c.arc(spX, spY, 20, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#88eeff';
+    c.shadowBlur = 14; c.shadowColor = '#44ccdd';
+    c.beginPath(); c.arc(spX, spY, 4+Math.sin(t*5)*1, 0, Math.PI*2); c.fill();
+    c.shadowBlur = 0;
 }
 
-// 残响废墟 — 废墟植被
+// ============ 残响废墟 — 远古丛林遗迹（静态像素风）============
 function drawConceptEchoRuin(c, w, h) {
+    var t = 1.5; // 静态固定帧
+    // 深邃丛林天空
     var sky = c.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#0a1a08');
-    sky.addColorStop(0.5, '#0f2008');
-    sky.addColorStop(1, '#081005');
+    sky.addColorStop(0, '#061208');
+    sky.addColorStop(0.4, '#0a1a0a');
+    sky.addColorStop(0.7, '#0d2008');
+    sky.addColorStop(1, '#040c02');
     c.fillStyle = sky; c.fillRect(0, 0, w, h);
 
-    var t = performance.now() / 1500;
+    // 月光/光源
+    var mg = c.createRadialGradient(w*0.3, h*0.2, 0, w*0.3, h*0.2, w*0.4);
+    mg.addColorStop(0, 'rgba(100,180,120,0.15)');
+    mg.addColorStop(1, 'rgba(40,80,40,0)');
+    c.fillStyle = mg; c.fillRect(0, 0, w, h);
 
-    // 远景废墟柱
-    c.fillStyle = '#152008';
-    for (var col = 0; col < 7; col++) {
-        var cx = w * (0.1 + col * 0.13);
-        var ch = h * (0.15 + Math.sin(col * 1.7) * 0.05 + col%3 * 0.03);
-        c.fillRect(cx - 12, h*0.5 - ch, 24, ch + h*0.3);
-        // 柱顶残破
-        c.fillStyle = '#1a2808';
-        c.fillRect(cx - 8, h*0.5 - ch - 5, 16, 5);
-        c.fillStyle = '#152008';
+    // 远古遗迹柱群
+    var cols = [[0.05,0.4],[0.15,0.45],[0.25,0.35],[0.4,0.42],[0.55,0.32],[0.65,0.4],[0.75,0.38],[0.85,0.45],[0.92,0.35]];
+    for (var ci = 0; ci < cols.length; ci++) {
+        var cx = w*cols[ci][0];
+        var ch2 = h*cols[ci][1];
+        // 柱体
+        var colG = c.createLinearGradient(cx, 0, cx+24, 0);
+        colG.addColorStop(0, '#15200a');
+        colG.addColorStop(0.5, '#1a280c');
+        colG.addColorStop(1, '#0d1805');
+        c.fillStyle = colG;
+        c.fillRect(cx-12, h*0.5-ch2, 24, ch2+h*0.3);
+        // 柱顶
+        c.fillStyle = '#1a2a0c';
+        c.fillRect(cx-16, h*0.5-ch2-8, 32, 10);
+        // 苔藓
+        c.fillStyle = 'rgba(40,100,30,0.3)';
+        c.fillRect(cx-8, h*0.5-ch2+5, 16, 15);
     }
 
-    // 地面
-    c.fillStyle = '#0d1805'; c.fillRect(0, h*0.75, w, h*0.25);
+    // 丛林地面
+    var gndG = c.createLinearGradient(0, h*0.7, 0, h);
+    gndG.addColorStop(0, '#0d1805');
+    gndG.addColorStop(1, '#060c02');
+    c.fillStyle = gndG; c.fillRect(0, h*0.7, w, h*0.3);
 
-    // 植被藤蔓
-    c.strokeStyle = 'rgba(60,120,40,0.4)';
-    c.lineWidth = 2;
-    for (var vi = 0; vi < 10; vi++) {
-        var vx = w * (0.05 + vi * 0.1);
-        c.beginPath();
-        c.moveTo(vx, h * 0.5);
-        for (var vy = 0; vy < h * 0.25; vy += 8) {
-            c.lineTo(vx + Math.sin(vy * 0.05 + t + vi) * 6, h*0.5 + vy);
+    // 中央坍塌祭坛
+    c.save(); c.translate(w/2, h*0.78);
+    var cg = c.createRadialGradient(0, 0, 0, 0, 0, 90);
+    cg.addColorStop(0, 'rgba(60,35,15,0.5)');
+    cg.addColorStop(1, 'rgba(30,15,5,0)');
+    c.fillStyle = cg; c.beginPath(); c.arc(0, 0, 90, 0, Math.PI*2); c.fill();
+
+    // 坍塌碎片旋转
+    for (var db = 0; db < 16; db++) {
+        var da = (db/16)*Math.PI*2 + t*0.1;
+        var dr = 25 + Math.sin(t+db)*12 + db%4*15;
+        c.save(); c.translate(Math.cos(da)*dr, Math.sin(da)*dr);
+        c.rotate(da+t*0.3);
+        c.fillStyle = 'rgba(50,35,15,0.6)';
+        c.fillRect(-5, -5, 10, 10);
+        c.restore();
+    }
+    // 祭坛中央虚晶碎片
+    var cg2 = c.createRadialGradient(0, 0, 0, 0, 0, 15);
+    cg2.addColorStop(0, 'rgba(100,255,80,0.6)');
+    cg2.addColorStop(1, 'rgba(40,180,30,0)');
+    c.fillStyle = cg2; c.beginPath(); c.arc(0, 0, 15+Math.sin(t*4)*3, 0, Math.PI*2); c.fill();
+    c.restore();
+
+    // 藤蔓垂落
+    for (var vi = 0; vi < 12; vi++) {
+        var vx = w*(0.05+vi*0.08);
+        c.strokeStyle = 'rgba(40,100,30,0.35)';
+        c.lineWidth = 2;
+        c.beginPath(); c.moveTo(vx, h*0.45);
+        for (var vy = 0; vy < h*0.35; vy += 6) {
+            c.lineTo(vx+Math.sin(vy*0.03+vi+t)*5, h*0.45+vy);
         }
         c.stroke();
     }
 
-    // 中央坍塌区
-    var cx2 = w/2, cy2 = h * 0.8;
-    c.save();
-    c.translate(cx2, cy2);
-    var cg = c.createRadialGradient(0, 0, 0, 0, 0, 80);
-    cg.addColorStop(0, 'rgba(80,50,20,0.6)');
-    cg.addColorStop(1, 'rgba(40,25,10,0)');
-    c.fillStyle = cg;
-    c.beginPath(); c.arc(0, 0, 80, 0, Math.PI*2); c.fill();
-
-    // 坍塌碎片
-    for (var db = 0; db < 12; db++) {
-        var da = (db / 12) * Math.PI * 2;
-        var dr = 30 + Math.sin(t + db) * 10;
-        c.fillStyle = 'rgba(60,45,20,0.5)';
-        c.save();
-        c.translate(Math.cos(da)*dr, Math.sin(da)*dr);
-        c.rotate(da + t);
-        c.fillRect(-4, -4, 8, 8);
-        c.restore();
+    // 萤火虫群
+    for (var ff = 0; ff < 40; ff++) {
+        var fx = (ff*43 + Math.sin(t*0.7+ff)*50) % w;
+        var fy = h*0.2 + (ff*31 + Math.cos(t*0.5+ff)*40) % (h*0.5);
+        c.fillStyle = 'rgba(150,255,80,' + (0.2 + Math.sin(t*4+ff)*0.3) + ')';
+        c.shadowBlur = 8; c.shadowColor = '#88ff44';
+        c.fillRect(fx, fy, 2.5, 2.5);
     }
-    c.restore();
+    c.shadowBlur = 0;
 
-    // 萤火虫
-    for (var ff = 0; ff < 25; ff++) {
-        var fx = (ff * 43 + Math.sin(t + ff) * 30) % w;
-        var fy = h * 0.3 + Math.sin(t * 0.7 + ff) * h * 0.2;
-        c.fillStyle = 'rgba(150,255,100,' + (0.3 + Math.sin(t*3+ff)*0.3) + ')';
-        c.shadowBlur = 6; c.shadowColor = '#88ff44';
-        c.fillRect(fx, fy, 2, 2);
-    }
+    // 使灵「痕」— 自然之灵
+    var spX = w*0.5, spY = h*0.08;
+    var spGlow = c.createRadialGradient(spX, spY, 0, spX, spY, 20);
+    spGlow.addColorStop(0, 'rgba(120,255,80,0.9)');
+    spGlow.addColorStop(1, 'rgba(50,180,30,0)');
+    c.fillStyle = spGlow; c.beginPath(); c.arc(spX, spY, 20, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#88ff66';
+    c.shadowBlur = 14; c.shadowColor = '#66dd44';
+    c.beginPath(); c.arc(spX, spY, 4+Math.sin(t*5)*1, 0, Math.PI*2); c.fill();
     c.shadowBlur = 0;
 }
 
-// 编织之殿 — 光之网格
+// ============ 编织之殿 — 光之网格神殿（静态像素风）============
 function drawConceptWeaveTemple(c, w, h) {
-    var sky = c.createRadialGradient(w/2, h/2, 0, w/2, h/2, w*0.6);
-    sky.addColorStop(0, '#1a1505');
-    sky.addColorStop(0.5, '#0f0a02');
-    sky.addColorStop(1, '#050300');
+    var t = 1.5; // 静态固定帧
+    // 暗金天空
+    var sky = c.createRadialGradient(w/2, h/2, 0, w/2, h/2, w*0.7);
+    sky.addColorStop(0, '#1a1405');
+    sky.addColorStop(0.4, '#0f0a02');
+    sky.addColorStop(0.7, '#080400');
+    sky.addColorStop(1, '#020100');
     c.fillStyle = sky; c.fillRect(0, 0, w, h);
 
-    var t = performance.now() / 1000;
-
-    // 光之网格
-    c.strokeStyle = 'rgba(220,180,60,0.3)';
-    c.lineWidth = 1;
-    var gridSize = 40;
-    for (var gx = 0; gx <= w; gx += gridSize) {
-        var active = Math.sin(t + gx * 0.01) > 0;
-        c.strokeStyle = active ? 'rgba(255,210,80,0.5)' : 'rgba(100,80,20,0.15)';
+    // 动态光之网格
+    var gs = 35;
+    for (var gx = 0; gx <= w; gx += gs) {
+        var act = Math.sin(t*1.5 + gx*0.008) > -0.2;
+        c.strokeStyle = act ? 'rgba(255,200,60,0.35)' : 'rgba(100,70,15,0.08)';
+        c.lineWidth = act ? 1.5 : 0.5;
         c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, h); c.stroke();
     }
-    for (var gy = 0; gy <= h; gy += gridSize) {
-        var active2 = Math.sin(t + gy * 0.01) > 0;
-        c.strokeStyle = active2 ? 'rgba(255,210,80,0.5)' : 'rgba(100,80,20,0.15)';
+    for (var gy = 0; gy <= h; gy += gs) {
+        var act2 = Math.sin(t*1.3 + gy*0.007) > -0.2;
+        c.strokeStyle = act2 ? 'rgba(255,200,60,0.35)' : 'rgba(100,70,15,0.08)';
+        c.lineWidth = act2 ? 1.5 : 0.5;
         c.beginPath(); c.moveTo(0, gy); c.lineTo(w, gy); c.stroke();
     }
 
-    // 光之平台
-    var plats = [[0.2,0.3],[0.8,0.3],[0.2,0.7],[0.8,0.7],[0.5,0.5]];
+    // 五座光之平台
+    var plats = [[0.5,0.45],[0.25,0.25],[0.75,0.25],[0.25,0.7],[0.75,0.7]];
     for (var pi = 0; pi < plats.length; pi++) {
-        var px = w * plats[pi][0], py = h * plats[pi][1];
-        var pulse = 0.5 + Math.sin(t*2 + pi) * 0.3;
-        var pg = c.createRadialGradient(px, py, 0, px, py, 30);
-        pg.addColorStop(0, 'rgba(255,220,100,' + pulse + ')');
-        pg.addColorStop(1, 'rgba(200,160,40,0)');
-        c.fillStyle = pg;
-        c.beginPath(); c.arc(px, py, 30, 0, Math.PI*2); c.fill();
+        var px = w*plats[pi][0], py = h*plats[pi][1];
+        // 平台底座
+        c.fillStyle = 'rgba(40,30,10,0.5)';
+        c.strokeStyle = 'rgba(200,160,40,0.4)';
+        c.lineWidth = 2;
+        c.beginPath(); c.ellipse(px, py, 55, 18, 0, 0, Math.PI*2); c.fill(); c.stroke();
+        // 光之环
+        var pulse = 0.4 + Math.sin(t*2.5+pi)*0.3;
+        var pg = c.createRadialGradient(px, py-5, 0, px, py-5, 35);
+        pg.addColorStop(0, 'rgba(255,220,80,'+pulse+')');
+        pg.addColorStop(1, 'rgba(200,150,30,0)');
+        c.fillStyle = pg; c.beginPath(); c.ellipse(px, py-5, 35, 12, 0, 0, Math.PI*2); c.fill();
     }
 
-    // 中央虚空裂缝通道
-    c.save();
-    c.translate(w/2, h/2);
-    var vg = c.createLinearGradient(0, -h*0.3, 0, h*0.3);
-    vg.addColorStop(0, 'rgba(150,100,255,0)');
-    vg.addColorStop(0.5, 'rgba(180,130,255,0.3)');
-    vg.addColorStop(1, 'rgba(150,100,255,0)');
-    c.fillStyle = vg;
-    c.fillRect(-15, -h*0.3, 30, h*0.6);
-
-    // 裂缝边缘光
-    c.strokeStyle = 'rgba(200,160,255,0.5)';
+    // 中央虚空裂缝（垂直通道）
+    c.save(); c.translate(w/2, h/2);
+    var vg = c.createLinearGradient(0, -h*0.35, 0, h*0.35);
+    vg.addColorStop(0, 'rgba(120,80,200,0)');
+    vg.addColorStop(0.3, 'rgba(160,110,240,0.3)');
+    vg.addColorStop(0.5, 'rgba(200,150,255,0.5)');
+    vg.addColorStop(0.7, 'rgba(160,110,240,0.3)');
+    vg.addColorStop(1, 'rgba(120,80,200,0)');
+    c.fillStyle = vg; c.fillRect(-18, -h*0.35, 36, h*0.7);
+    // 裂缝边缘
+    c.strokeStyle = 'rgba(200,150,255,0.5)';
     c.lineWidth = 2;
-    c.beginPath(); c.moveTo(-15, -h*0.3); c.lineTo(-15, h*0.3); c.stroke();
-    c.beginPath(); c.moveTo(15, -h*0.3); c.lineTo(15, h*0.3); c.stroke();
+    c.beginPath(); c.moveTo(-18, -h*0.35); c.lineTo(-18, h*0.35); c.stroke();
+    c.beginPath(); c.moveTo(18, -h*0.35); c.lineTo(18, h*0.35); c.stroke();
+    // 裂缝核心
+    var cg2 = c.createRadialGradient(0, 0, 0, 0, 0, 12);
+    cg2.addColorStop(0, 'rgba(240,210,255,0.9)');
+    cg2.addColorStop(1, 'rgba(150,100,220,0)');
+    c.fillStyle = cg2; c.beginPath(); c.arc(0, 0, 12+Math.sin(t*6)*3, 0, Math.PI*2); c.fill();
     c.restore();
 
-    // 光粒子流
-    for (var lp = 0; lp < 30; lp++) {
-        var ly = (lp * 17 + t * 60) % h;
-        var lx = w/2 + Math.sin(ly * 0.02 + t) * 10;
-        c.fillStyle = 'rgba(255,220,120,' + (0.4 + Math.sin(t+lp)*0.3) + ')';
+    // 光粒子沿网格流动
+    for (var lp = 0; lp < 40; lp++) {
+        var ly = (lp*21 + t*55) % h;
+        var lx = w/2 + Math.sin(ly*0.015 + t*2)*15;
+        c.fillStyle = 'rgba(255,220,100,' + (0.3 + Math.sin(t*3+lp)*0.3) + ')';
+        c.shadowBlur = 4; c.shadowColor = '#ffcc44';
         c.fillRect(lx, ly, 2, 4);
     }
+    c.shadowBlur = 0;
+
+    // 使灵「织」— 光织之灵
+    var spX = w*0.5, spY = h*0.06;
+    var spGlow = c.createRadialGradient(spX, spY, 0, spX, spY, 22);
+    spGlow.addColorStop(0, 'rgba(255,220,80,0.9)');
+    spGlow.addColorStop(1, 'rgba(200,160,40,0)');
+    c.fillStyle = spGlow; c.beginPath(); c.arc(spX, spY, 22, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#ffdd66';
+    c.shadowBlur = 16; c.shadowColor = '#eebb33';
+    c.beginPath(); c.arc(spX, spY, 5+Math.sin(t*5)*1, 0, Math.PI*2); c.fill();
+    c.shadowBlur = 0;
 }
 
-// ============ 载入画面系统 ============
+// ============ 载入画面系统 v10.0 — 全屏覆盖 + 角色冻结 ============
 var loadingOverlay = document.getElementById('loadingOverlay');
 var loadingCanvas = document.getElementById('loadingCanvas');
 var loadingCtx = loadingCanvas.getContext('2d');
@@ -5508,14 +5979,33 @@ var loadingCallback = null;
 var loadingMapId = 0;
 var loadingCrystalId = null;
 var loadingAnimId = null;
+var loadingIsReal = false; // 是否为实回合加载（需要虚晶选择）
 
-function showLoadingScreen(mapId, crystalId, onComplete) {
+// 调整加载画布尺寸为全屏
+function resizeLoadingCanvas() {
+    loadingCanvas.width = window.innerWidth;
+    loadingCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeLoadingCanvas);
+
+function showLoadingScreen(mapId, crystalId, onComplete, isReal) {
+    resizeLoadingCanvas();
     loadingMapId = mapId;
     loadingCrystalId = crystalId;
     loadingCallback = onComplete;
     loadingStartTime = performance.now();
     loadingActive = true;
+    loadingIsReal = !!isReal;
     loadingOverlay.style.display = 'flex';
+
+    // 实回合加载页显示虚晶选择UI（有虚晶可选时才显示）
+    var crystalPick = document.getElementById('loadingCrystalPick');
+    if (loadingIsReal && (teamInventory.A.length > 0 || teamInventory.B.length > 0)) {
+        crystalPick.style.display = 'flex';
+        populateLoadingCrystals();
+    } else {
+        crystalPick.style.display = 'none';
+    }
 
     // 跳过按钮
     var skipBtn = document.getElementById('loadingSkip');
@@ -5536,81 +6026,97 @@ function showLoadingScreen(mapId, crystalId, onComplete) {
         lc.fillStyle = '#000';
         lc.fillRect(0, 0, lw, lh);
 
-        // 绘制地图概念图
+        // 绘制地图概念图（全屏）
         drawMapConceptArt(lc, loadingMapId, lw, lh);
 
-        // 暗角
-        var vg = lc.createRadialGradient(lw/2, lh/2, lw*0.3, lw/2, lh/2, lw*0.7);
+        // 暗角（增强聚焦感）
+        var vg = lc.createRadialGradient(lw/2, lh/2, lw*0.25, lw/2, lh/2, lw*0.75);
         vg.addColorStop(0, 'rgba(0,0,0,0)');
-        vg.addColorStop(1, 'rgba(0,0,0,0.6)');
+        vg.addColorStop(0.6, 'rgba(0,0,0,0.3)');
+        vg.addColorStop(1, 'rgba(0,0,0,0.7)');
         lc.fillStyle = vg;
         lc.fillRect(0, 0, lw, lh);
 
         // 地图名称（入场动画）
         var map = MAPS[loadingMapId];
-        var nameAlpha = Math.min(1, elapsed / 0.5);
-        var nameY = lh * 0.15 + (1 - nameAlpha) * 20;
+        var nameAlpha = Math.min(1, elapsed / 0.4);
+        var nameY = lh * 0.12 + (1 - nameAlpha) * 30;
         lc.save();
         lc.globalAlpha = nameAlpha;
         lc.fillStyle = map.color;
-        lc.font = 'bold 36px "Microsoft YaHei", sans-serif';
+        lc.font = 'bold 48px "Microsoft YaHei", sans-serif';
         lc.textAlign = 'center';
-        lc.shadowBlur = 20; lc.shadowColor = map.color;
+        lc.shadowBlur = 25; lc.shadowColor = map.color;
         lc.fillText(map.icon + ' ' + map.name, lw/2, nameY);
         lc.shadowBlur = 0;
 
         // 使灵
         var spiritNames = { 0:'烬', 1:'寂', 2:'噬', 3:'渊', 4:'痕', 5:'织' };
-        lc.font = '16px "Microsoft YaHei", sans-serif';
+        lc.font = '18px "Microsoft YaHei", sans-serif';
         lc.fillStyle = '#8ab0c8';
-        lc.fillText('使灵「' + spiritNames[loadingMapId] + '」 · ' + map.element, lw/2, nameY + 28);
+        lc.fillText('使灵「' + spiritNames[loadingMapId] + '」 · ' + map.element + '元素', lw/2, nameY + 32);
 
         // 地图描述
-        lc.font = '13px "Microsoft YaHei", sans-serif';
+        lc.font = '14px "Microsoft YaHei", sans-serif';
         lc.fillStyle = '#6a8a9a';
-        lc.fillText(map.desc, lw/2, nameY + 50);
+        lc.fillText(map.desc, lw/2, nameY + 55);
+
+        // 争夺类型
+        var typeNames = {
+            capture:'占点争夺', headshot:'精确击杀', kill:'团队击杀',
+            escort:'护送核心', collect:'收集碎片', synergy:'协同作战'
+        };
+        lc.font = '14px "Microsoft YaHei", sans-serif';
+        lc.fillStyle = map.color;
+        lc.fillText('⚔️ ' + (typeNames[map.contestType] || ''), lw/2, nameY + 75);
         lc.restore();
 
-        // 虚晶信息（1秒后出现）
-        if (elapsed > 1.0 && loadingCrystalId) {
+        // 虚晶信息（虚回合加载，1秒后出现）
+        if (elapsed > 0.8 && loadingCrystalId && !loadingIsReal) {
             var crystal = CRYSTALS[loadingCrystalId];
-            var cAlpha = Math.min(1, (elapsed - 1.0) / 0.5);
-            var cY = lh * 0.82 + (1 - cAlpha) * 15;
+            var cAlpha = Math.min(1, (elapsed - 0.8) / 0.5);
+            var cY = lh * 0.78;
             lc.save();
             lc.globalAlpha = cAlpha;
 
-            // 虚晶背景框
-            var boxW = 360, boxH = 70;
+            var boxW = 420, boxH = 80;
             var boxX = (lw - boxW) / 2;
-            lc.fillStyle = 'rgba(10,14,20,0.8)';
+            lc.fillStyle = 'rgba(10,14,20,0.85)';
             lc.fillRect(boxX, cY - 25, boxW, boxH);
             lc.strokeStyle = crystal.color;
             lc.lineWidth = 2;
             lc.strokeRect(boxX, cY - 25, boxW, boxH);
 
             lc.fillStyle = crystal.color;
-            lc.font = '14px "Microsoft YaHei", sans-serif';
+            lc.font = 'bold 16px "Microsoft YaHei", sans-serif';
             lc.textAlign = 'left';
             lc.fillText(crystal.icon + ' ' + crystal.id + ' ' + crystal.name, boxX + 16, cY);
             lc.fillStyle = '#8ab0c8';
-            lc.font = '12px "Microsoft YaHei", sans-serif';
-            lc.fillText('效果: ' + crystal.desc, boxX + 16, cY + 20);
+            lc.font = '13px "Microsoft YaHei", sans-serif';
+            lc.fillText('效果: ' + crystal.desc, boxX + 16, cY + 22);
             lc.fillStyle = '#5a7a8a';
-            lc.fillText('本回合争夺此虚晶 · 进度差距决定品质', boxX + 16, cY + 36);
+            lc.font = '12px "Microsoft YaHei", sans-serif';
+            lc.fillText('本回合争夺此虚晶 · 进度差距决定品质', boxX + 16, cY + 42);
             lc.restore();
         }
 
         // 倒计时/跳过提示
         var remain = Math.max(0, 5 - elapsed);
         lc.fillStyle = '#5a7a8a';
-        lc.font = '12px sans-serif';
+        lc.font = '13px sans-serif';
         lc.textAlign = 'center';
         if (elapsed < 3) {
-            lc.fillText('载入中... ' + Math.ceil(3 - elapsed) + 's', lw/2, lh - 20);
+            lc.fillText('载入中... ' + Math.ceil(3 - elapsed) + 's 后可跳过', lw/2, lh - 30);
         } else if (elapsed < 5) {
-            lc.fillText('可跳过 · ' + Math.ceil(remain) + 's后开始', lw/2, lh - 20);
+            lc.fillText('按右下角跳过 · ' + Math.ceil(remain) + 's后自动开始', lw/2, lh - 30);
         } else {
-            lc.fillText('即将开始...', lw/2, lh - 20);
+            lc.fillText('即将开始...', lw/2, lh - 30);
+        }
+
+        // 实回合加载：3秒后双方都选好虚晶可提前开始
+        if (loadingIsReal && elapsed >= 3 && selectedCrystals.A && selectedCrystals.B) {
+            hideLoadingScreen();
+            return;
         }
 
         // 5秒后自动开始
@@ -5624,11 +6130,86 @@ function showLoadingScreen(mapId, crystalId, onComplete) {
     animate();
 }
 
+// 填充加载页中的虚晶选择UI（实回合用）- 美化卡片版
+function populateLoadingCrystals() {
+    var gridA = document.getElementById('loadingCrystalA');
+    var gridB = document.getElementById('loadingCrystalB');
+    gridA.innerHTML = '';
+    gridB.innerHTML = '';
+    selectedCrystals = { A: null, B: null };
+
+    var qNames = { full:'完整版', high:'高级版', normal:'普通版', low:'残次品' };
+    var qBgColors = { full:'rgba(255,200,60,0.15)', high:'rgba(180,120,255,0.12)', normal:'rgba(80,160,255,0.1)', low:'rgba(120,120,120,0.08)' };
+
+    // 获取虚晶具体效果简述
+    function shortEffect(cry, quality) {
+        var tier = cry.tiers[quality];
+        if (!tier) return '';
+        if (tier.dmg) return '伤害x' + tier.dmg;
+        if (tier.shield) return '护盾+' + tier.shield;
+        if (tier.duration) return '透视' + tier.duration + 's';
+        if (tier.ratio) return '吸血' + Math.round(tier.ratio*100) + '%';
+        if (tier.hps) return '治疗' + tier.hps + '/s';
+        if (tier.hsMult) return '爆头x' + tier.hsMult;
+        if (tier.synergyBonus) return '协同+' + Math.round(tier.synergyBonus*100) + '%';
+        return '';
+    }
+
+    function buildCard(c, team, grid) {
+        var cry = CRYSTALS[c.id];
+        var qColor = QUALITY_COLORS[c.quality];
+        var div = document.createElement('div');
+        div.className = 'crystal-option';
+        div.style.cssText = 'border-color:' + qColor + ';color:' + qColor + ';background:' + (qBgColors[c.quality] || 'rgba(20,30,50,0.5)') + ';';
+        div.innerHTML =
+            '<div class="crystal-icon">' + cry.icon + '</div>' +
+            '<div class="crystal-name">' + cry.name + '</div>' +
+            '<div class="crystal-quality" style="background:' + qColor.replace(')', ',0.2)').replace('rgb', 'rgba') + '">' + qNames[c.quality] + '</div>' +
+            '<div class="crystal-desc">' + shortEffect(cry, c.quality) + '</div>';
+        div.onclick = function() {
+            if (team === 'A') selectedCrystals.A = c;
+            else selectedCrystals.B = c;
+            grid.querySelectorAll('.crystal-option').forEach(function(d) { d.classList.remove('selected'); });
+            div.classList.add('selected');
+            sfxCrystalSelect();
+        };
+        grid.appendChild(div);
+    }
+
+    teamInventory.A.forEach(function(c) { buildCard(c, 'A', gridA); });
+    teamInventory.B.forEach(function(c) { buildCard(c, 'B', gridB); });
+
+    // 显示剩余虚晶数量
+    var remainingA = document.createElement('div');
+    remainingA.className = 'crystal-remaining';
+    remainingA.textContent = '剩余 ' + teamInventory.A.length + ' 种虚晶可选';
+    gridA.appendChild(remainingA);
+
+    var remainingB = document.createElement('div');
+    remainingB.className = 'crystal-remaining';
+    remainingB.textContent = '剩余 ' + teamInventory.B.length + ' 种虚晶可选';
+    gridB.appendChild(remainingB);
+}
+
 function hideLoadingScreen() {
     if (!loadingActive) return;
     loadingActive = false;
     loadingOverlay.style.display = 'none';
+    document.getElementById('loadingCrystalPick').style.display = 'none';
     if (loadingAnimId) cancelAnimationFrame(loadingAnimId);
+
+    // 如果是实回合加载且双方未选虚晶，自动选最佳
+    if (loadingIsReal) {
+        if (!selectedCrystals.A && teamInventory.A.length) {
+            selectedCrystals.A = pickBestCrystal(teamInventory.A);
+        }
+        if (!selectedCrystals.B && teamInventory.B.length) {
+            selectedCrystals.B = pickBestCrystal(teamInventory.B);
+        }
+        // 消耗已选虚晶（从库存移除）
+        consumeSelectedCrystals();
+    }
+
     var cb = loadingCallback;
     loadingCallback = null;
     if (typeof cb === 'function') cb();
