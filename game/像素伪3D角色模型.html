@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>虚实之战 · 像素伪3D角色模型 v1.0</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Microsoft YaHei',sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,#151028 0%,#080510 70%,#020108 100%);
+  color:#c8ddf0;min-height:100vh;padding:20px;
+}
+.header{
+  text-align:center;margin-bottom:20px;padding:20px;
+  background:linear-gradient(135deg,rgba(180,100,255,0.06),rgba(85,153,255,0.06));
+  border-radius:14px;border:1px solid rgba(120,160,220,0.12);
+}
+.header h1{font-size:26px;color:#f3c26b;text-shadow:0 0 18px rgba(243,194,107,0.3);margin-bottom:4px}
+.header .sub{color:#8ab0c8;font-size:13px}
+.header .note{color:#5a7a8a;font-size:11px;margin-top:6px}
+
+/* 旋转控制 */
+.controls{
+  display:flex;gap:10px;justify-content:center;
+  margin-bottom:16px;flex-wrap:wrap;align-items:center;
+}
+.ctrl-group{
+  display:flex;gap:6px;align-items:center;
+  background:rgba(20,30,45,0.5);padding:8px 12px;
+  border-radius:8px;border:1px solid rgba(100,140,200,0.15);
+}
+.ctrl-group label{font-size:11px;color:#6a8a9a}
+.btn{
+  padding:6px 14px;font-size:12px;cursor:pointer;
+  background:rgba(20,30,45,0.6);color:#8ab0c8;
+  border:1px solid rgba(100,140,200,0.2);border-radius:5px;
+  transition:all .15s;
+}
+.btn:hover{color:#f3c26b;border-color:#f3c26b}
+.btn.active{background:linear-gradient(135deg,#2a3a5a,#1a2a4a);color:#f3c26b;border-color:#f3c26b;font-weight:bold}
+
+/* 主布局 */
+.main-layout{
+  display:grid;grid-template-columns:1fr 300px;gap:20px;
+  max-width:1200px;margin:0 auto;
+}
+
+/* 画布区 */
+.canvas-area{
+  background:linear-gradient(145deg,#0e1422,#080c16);
+  border-radius:16px;padding:20px;
+  border:1px solid rgba(100,140,200,0.1);
+}
+.canvas-title{
+  font-size:16px;color:#f3c26b;margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.char-select{display:flex;gap:6px;flex-wrap:wrap}
+.char-chip{
+  padding:5px 12px;font-size:11px;cursor:pointer;
+  background:rgba(0,0,0,0.3);border:1px solid #2a3a4a;
+  border-radius:5px;transition:all .15s;
+}
+.char-chip:hover{border-color:#f3c26b}
+.char-chip.active{
+  background:#f3c26b;color:#0a0e14;border-color:#f3c26b;font-weight:bold;
+}
+.char-chip.A{border-left:3px solid #ff6655}
+.char-chip.B{border-left:3px solid #5588ff}
+
+.canvas-wrap{
+  position:relative;width:100%;aspect-ratio:1;
+  max-width:560px;margin:0 auto;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 31px,rgba(100,140,200,0.03) 31px,rgba(100,140,200,0.03) 32px),
+    repeating-linear-gradient(90deg,transparent,transparent 31px,rgba(100,140,200,0.03) 31px,rgba(100,140,200,0.03) 32px),
+    radial-gradient(ellipse at center,#0a1020 0%,#050810 100%);
+  border-radius:12px;overflow:hidden;
+  border:1px solid rgba(100,140,200,0.1);
+}
+#charCanvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+
+.info-bar{
+  display:flex;justify-content:space-around;margin-top:14px;
+  padding:10px;background:rgba(0,0,0,0.2);border-radius:8px;
+}
+.info-cell{text-align:center}
+.info-cell .iv{font-size:20px;font-weight:bold;color:#f3c26b}
+.info-cell .il{font-size:10px;color:#6a8a9a;margin-top:2px}
+
+/* 侧边栏 */
+.sidebar{display:flex;flex-direction:column;gap:14px}
+.panel{
+  background:rgba(10,14,22,0.6);border-radius:10px;padding:14px;
+  border:1px solid rgba(100,140,200,0.1);
+}
+.panel h3{font-size:13px;color:#f3c26b;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(243,194,107,0.12)}
+.info-row{display:flex;justify-content:space-between;padding:4px 0;font-size:11px;border-bottom:1px dotted rgba(255,255,255,0.04)}
+.info-row:last-child{border:none}
+.info-row .k{color:#6a8a9a}
+.info-row .v{color:#e8d0a8}
+
+.layer-list{font-size:10px;line-height:1.8;color:#7a8a9a}
+.layer-list .li{padding:3px 6px;margin-bottom:2px;background:rgba(0,0,0,0.2);border-radius:4px;border-left:2px solid rgba(100,180,255,0.3)}
+.layer-list .li b{color:#a8c8e8}
+
+.desc-box{font-size:11px;color:#7a8a9a;line-height:1.7;padding:8px;background:rgba(0,0,0,0.2);border-radius:6px}
+
+footer{text-align:center;margin-top:25px;color:#3a4a5a;font-size:11px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>👤 像素伪3D角色模型</h1>
+  <div class="sub">俯视角 · 分层立体光影 · 像素艺术风格</div>
+  <div class="note">16×16像素基底放大 × 多层Z轴堆叠 × 动态光照投影</div>
+</div>
+
+<div class="controls">
+  <div class="ctrl-group">
+    <label>角色:</label>
+    <div class="char-select" id="charSelect">
+      <div class="char-chip A active" data-id="A1">🟥 A1 突击兵</div>
+      <div class="char-chip A" data-id="A4">🟥 A4 支援兵</div>
+      <div class="char-chip A" data-id="A5">🟥 A5 侦察兵</div>
+      <div class="char-chip B" data-id="B1">🟦 B1 突击兵</div>
+      <div class="char-chip B" data-id="B4">🟦 B4 支援兵</div>
+      <div class="char-chip B" data-id="B5">🟦 B5 侦察兵</div>
+    </div>
+  </div>
+  <div class="ctrl-group">
+    <label>旋转:</label>
+    <button class="btn" id="rotLeft">⟲</button>
+    <button class="btn active" id="rotAuto">自动</button>
+    <button class="btn" id="rotRight">⟳</button>
+    <button class="btn" id="rotStop">■</button>
+  </div>
+  <div class="ctrl-group">
+    <label>缩放:</label>
+    <button class="btn" id="zoomIn">+</button>
+    <button class="btn" id="zoomOut">−</button>
+  </div>
+  <div class="ctrl-group">
+    <label>显示:</label>
+    <button class="btn active" id="tgShadow">阴影</button>
+    <button class="btn active" id="tgGlow">光晕</button>
+    <button class="btn" id="tgWire">线框</button>
+    <button class="btn active" id="tgGrid">地面</button>
+  </div>
+</div>
+
+<div class="main-layout">
+  <div class="canvas-area">
+    <div class="canvas-title">
+      <span id="charName">🟥 烬锋·伏尔坎 · 突击兵</span>
+      <span style="font-size:11px;color:#6a8a9a" id="charMeta">HP:100 | 移速:200 | 突击步枪</span>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="charCanvas" width="448" height="448"></canvas>
+    </div>
+    <div class="info-bar">
+      <div class="info-cell"><div class="iv" id="ivHp">100</div><div class="il">生命值</div></div>
+      <div class="info-cell"><div class="iv" id="ivSpd">200</div><div class="il">移速</div></div>
+      <div class="info-cell"><div class="iv" id="ivAcc">68%</div><div class="il">精度</div></div>
+      <div class="info-cell"><div class="iv" id="ivRng">12</div><div class="il">射程(格)</div></div>
+      <div class="info-cell"><div class="iv" id="ivHs">18%</div><div class="il">爆头率</div></div>
+      <div class="info-cell"><div class="iv" id="ivRot">0°</div><div class="il">旋转角</div></div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="panel">
+      <h3>📋 角色档案</h3>
+      <div id="charInfo"></div>
+    </div>
+    <div class="panel">
+      <h3>🏗️ 建模层级</h3>
+      <div class="layer-list" id="layerList"></div>
+    </div>
+    <div class="panel">
+      <h3>📖 背景设定</h3>
+      <div class="desc-box" id="charDesc"></div>
+    </div>
+  </div>
+</div>
+
+<footer><p>⚔️ 虚实之战 · 像素伪3D角色模型 v1.0</p></footer>
+
+<script>
+// ============================================================
+// 角色数据
+// ============================================================
+const CHARS = {
+  A1:{name:'烬锋·伏尔坎',team:'A',class:'突击兵',weapon:'突击步枪',hp:100,speed:200,acc:'68%',rng:'12',hs:'18%',best:'6格',
+    desc:'具现之子突击兵队长。信奉"形即力量"，身披厚重几何装甲，手持炽炎突击步枪。来自灰烬广场的战争残影。',
+    palette:{body:'#cc3322',bodyLight:'#ff5544',bodyDark:'#771100',accent:'#ffaa33',core:'#ffcc44',glow:'#ff4422',metal:'#553322',metalLight:'#885544',visor:'#ffdd66',trim:'#ddaa55'}},
+  A4:{name:'壁垒·艾吉斯',team:'A',class:'支援兵',weapon:'冲锋枪',hp:100,speed:180,acc:'55%',rng:'14',hs:'12%',best:'9格',
+    desc:'具现之子支援兵。永恒之盾的持有者，圆形装甲蕴含护盾能量。治疗光环温暖如初阳。',
+    palette:{body:'#cc5533',bodyLight:'#ee7755',bodyDark:'#772211',accent:'#ffcc55',core:'#44ff88',glow:'#22cc66',metal:'#554433',metalLight:'#886655',visor:'#aaffaa',trim:'#ddbb66'}},
+  A5:{name:'幽痕·塞拉斯',team:'A',class:'侦察兵',weapon:'狙击枪',hp:100,speed:220,acc:'75%',rng:'16',hs:'25%',best:'10格',
+    desc:'具现之子侦察兵。菱形隐形装甲，手持长程狙击枪。游荡于残响废墟的遗迹间，以致命精度收割敌方性命。',
+    palette:{body:'#cc4466',bodyLight:'#ee6688',bodyDark:'#771133',accent:'#ffdd88',core:'#b464ff',glow:'#8844cc',metal:'#443344',metalLight:'#665566',visor:'#cc88ff',trim:'#bb99aa'}},
+  B1:{name:'虚空·诺瓦',team:'B',class:'突击兵',weapon:'突击步枪',hp:100,speed:200,acc:'68%',rng:'12',hs:'18%',best:'6格',
+    desc:'虚无行者突击兵队长。深蓝流线装甲，幽紫能量核心。在虚空猎场的裂缝间穿梭自如。',
+    palette:{body:'#3366cc',bodyLight:'#5588ff',bodyDark:'#112266',accent:'#aa88ff',core:'#88ccff',glow:'#4466ff',metal:'#223355',metalLight:'#445577',visor:'#aaddff',trim:'#6677bb'}},
+  B4:{name:'潮汐·弥尔',team:'B',class:'支援兵',weapon:'冲锋枪',hp:100,speed:180,acc:'55%',rng:'14',hs:'12%',best:'9格',
+    desc:'虚无行者支援兵。圆形流体装甲，深渊螺旋的水元素环绕。她的治疗如深海般沉静。',
+    palette:{body:'#3377cc',bodyLight:'#5599ee',bodyDark:'#113366',accent:'#aaccff',core:'#44ddff',glow:'#22aacc',metal:'#224455',metalLight:'#446677',visor:'#aaeeff',trim:'#6699bb'}},
+  B5:{name:'织影·薇拉',team:'B',class:'侦察兵',weapon:'狙击枪',hp:100,speed:220,acc:'75%',rng:'16',hs:'25%',best:'10格',
+    desc:'虚无行者侦察兵。菱形隐形装甲，编织之殿的光线在她手中凝聚成狙杀之矢。她的存在即是幻象。',
+    palette:{body:'#5566cc',bodyLight:'#7788ee',bodyDark:'#222266',accent:'#bbaaff',core:'#dd88ff',glow:'#aa66dd',metal:'#332255',metalLight:'#554477',visor:'#ddaaff',trim:'#8877bb'}}
+};
+
+// ============================================================
+// 像素伪3D角色绘制引擎
+// ============================================================
+const canvas = document.getElementById('charCanvas');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+const PIX = 4; // 每个像素方块 = 4×4 真实像素
+const CENTER = canvas.width / 2;
+
+let currentChar = 'A1';
+let rotation = 0;
+let rotMode = 'auto'; // auto, left, right, stop
+let zoom = 1.0;
+let showShadow = true;
+let showGlow = true;
+let showWire = false;
+let showGround = true;
+let animTime = 0;
+
+// 像素方块绘制
+function pix(x, y, color, alpha) {
+  const a = alpha !== undefined ? alpha : 1;
+  ctx.globalAlpha = a;
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.floor(x) * PIX, Math.floor(y) * PIX, PIX, PIX);
+  ctx.globalAlpha = 1;
+}
+
+// 像素矩形
+function pixRect(x, y, w, h, color, alpha) {
+  for (let dy = 0; dy < h; dy++)
+    for (let dx = 0; dx < w; dx++)
+      pix(x + dx, y + dy, color, alpha);
+}
+
+// 像素圆
+function pixCircle(cx, cy, r, color, alpha) {
+  for (let y = -r; y <= r; y++)
+    for (let x = -r; x <= r; x++)
+      if (x*x + y*y <= r*r) pix(cx + x, cy + y, color, alpha);
+}
+
+// 像素六边形
+function pixHex(cx, cy, r, color, alpha) {
+  for (let y = -r; y <= r; y++)
+    for (let x = -r; x <= r; x++) {
+      const h = r * 0.866;
+      if (Math.abs(y) <= h && Math.abs(x) <= r - Math.abs(y)*0.3) {
+        // 六边形判定
+        const q = Math.abs(x);
+        const dy = Math.abs(y);
+        if (q + dy * 0.5 <= r + 0.5) pix(cx+x, cy+y, color, alpha);
+      }
+    }
+}
+
+// 像素菱形
+function pixDiamond(cx, cy, r, color, alpha) {
+  for (let y = -r; y <= r; y++)
+    for (let x = -r; x <= r; x++)
+      if (Math.abs(x) + Math.abs(y) <= r) pix(cx+x, cy+y, color, alpha);
+}
+
+// 旋转坐标变换
+function rotate(x, y, angle) {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return { x: x * c - y * s, y: x * s + y * c };
+}
+
+// ============================================================
+// 主绘制函数 — 分层伪3D
+// ============================================================
+function drawCharacter() {
+  const char = CHARS[currentChar];
+  const p = char.palette;
+  const t = animTime;
+
+  // 清屏
+  ctx.fillStyle = 'rgba(5,8,16,0.01)';
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const cx = canvas.width / 2 / PIX;
+  const cy = canvas.height / 2 / PIX;
+
+  // ===== 地面网格 =====
+  if (showGround) drawGround(cx, cy);
+
+  // ===== 阴影 =====
+  if (showShadow) drawShadow(cx, cy, char);
+
+  // ===== 外发光 =====
+  if (showGlow) drawGlowAura(cx, cy, p, t);
+
+  // ===== 旋转角 =====
+  const angle = rotation;
+  const isFlipped = Math.cos(angle) < 0; // 背面
+
+  // ===== 第1层: 底座/脚部 =====
+  drawBase(cx, cy, p, angle);
+
+  // ===== 第2层: 身体主体（根据职业不同形状）=====
+  drawBody(cx, cy, p, char, angle, t);
+
+  // ===== 第3层: 装甲细节 =====
+  drawArmor(cx, cy, p, char, angle, t);
+
+  // ===== 第4层: 能量核心 =====
+  drawCore(cx, cy, p, t);
+
+  // ===== 第5层: 头部/头盔 =====
+  drawHead(cx, cy, p, char, angle, t);
+
+  // ===== 第6层: 武器 =====
+  drawWeapon(cx, cy, p, char, angle, t);
+
+  // ===== 第7层: 特效层 =====
+  drawEffects(cx, cy, p, char, t);
+
+  // ===== 线框调试 =====
+  if (showWire) drawWireframe(cx, cy, char, angle);
+}
+
+// 地面网格
+function drawGround(cx, cy) {
+  const gridColor = 'rgba(60,80,120,0.12)';
+  for (let i = -30; i <= 30; i++) {
+    pixRect(cx + i, cy - 30, 1, 61, 'rgba(60,80,120,0.08)', 0.5);
+    pixRect(cx - 30, cy + i, 61, 1, 'rgba(60,80,120,0.08)', 0.5);
+  }
+  // 中心标记
+  pix(cx, cy, 'rgba(243,194,107,0.15)', 0.5);
+  pix(cx-1, cy, 'rgba(243,194,107,0.1)', 0.5);
+  pix(cx+1, cy, 'rgba(243,194,107,0.1)', 0.5);
+  pix(cx, cy-1, 'rgba(243,194,107,0.1)', 0.5);
+  pix(cx, cy+1, 'rgba(243,194,107,0.1)', 0.5);
+}
+
+// 阴影
+function drawShadow(cx, cy, char) {
+  const shY = cy + 14;
+  const sw = char.class === 'recon' ? 10 : 12;
+  // 椭圆阴影
+  for (let y = -3; y <= 3; y++)
+    for (let x = -sw; x <= sw; x++) {
+      if ((x*x)/(sw*sw) + (y*y)/9 <= 1) {
+        const dist = Math.sqrt((x*x)/(sw*sw) + (y*y)/9);
+        const alpha = 0.35 * (1 - dist * 0.5);
+        pix(cx + x, shY + y, 'rgba(0,0,0,1)', alpha);
+      }
+    }
+}
+
+// 外发光
+function drawGlowAura(cx, cy, p, t) {
+  const pulse = 0.6 + Math.sin(t * 2) * 0.2;
+  const r = 18 + Math.sin(t * 1.5) * 1;
+  for (let y = -r; y <= r; y += 1)
+    for (let x = -r; x <= r; x += 1) {
+      const d = Math.sqrt(x*x + y*y);
+      if (d <= r && d > 10) {
+        const alpha = pulse * 0.12 * (1 - (d - 10) / (r - 10));
+        pix(cx + x, cy + y, p.glow, alpha);
+      }
+    }
+}
+
+// 底座/脚部
+function drawBase(cx, cy, p, angle) {
+  // 脚部 — 两个小方块表示双脚
+  const footOffsets = [{x:-4,y:8},{x:4,y:8}];
+  for (const f of footOffsets) {
+    const r = rotate(f.x, f.y, angle);
+    pixRect(cx + Math.round(r.x) - 2, cy + Math.round(r.y) - 1, 4, 3, p.metal);
+    pixRect(cx + Math.round(r.x) - 2, cy + Math.round(r.y) - 1, 4, 1, p.metalLight); // 高光
+  }
+}
+
+// 身体主体
+function drawBody(cx, cy, p, char, angle, t) {
+  const bodyY = cy - 2;
+
+  if (char.class === 'assault') {
+    // 六边形主体
+    drawRotatedShape(cx, bodyY, 11, angle, (lx, ly) => {
+      pixHex(Math.round(lx), Math.round(ly), 9, p.body);
+      // 暗部
+      pixHex(Math.round(lx), Math.round(ly)+1, 8, p.bodyDark, 0.4);
+      // 亮部
+      pixHex(Math.round(lx)-1, Math.round(ly)-1, 7, p.bodyLight, 0.3);
+    });
+  } else if (char.class === 'support') {
+    // 圆形主体
+    drawRotatedShape(cx, bodyY, 10, angle, (lx, ly) => {
+      pixCircle(Math.round(lx), Math.round(ly), 9, p.body);
+      pixCircle(Math.round(lx), Math.round(ly)+1, 8, p.bodyDark, 0.35);
+      pixCircle(Math.round(lx)-1, Math.round(ly)-1, 7, p.bodyLight, 0.25);
+    });
+  } else {
+    // 菱形主体
+    drawRotatedShape(cx, bodyY, 10, angle, (lx, ly) => {
+      pixDiamond(Math.round(lx), Math.round(ly), 9, p.body);
+      pixDiamond(Math.round(lx), Math.round(ly)+1, 8, p.bodyDark, 0.35);
+      pixDiamond(Math.round(lx)-1, Math.round(ly)-1, 7, p.bodyLight, 0.25);
+    });
+  }
+}
+
+// 装甲细节
+function drawArmor(cx, cy, p, char, angle, t) {
+  const bodyY = cy - 2;
+
+  // 肩甲（左右）
+  const shoulders = [{x:-9,y:-3},{x:9,y:-3}];
+  for (const s of shoulders) {
+    const r = rotate(s.x, s.y, angle);
+    pixRect(cx + Math.round(r.x) - 2, bodyY + Math.round(r.y) - 2, 4, 4, p.metal);
+    pixRect(cx + Math.round(r.x) - 2, bodyY + Math.round(r.y) - 2, 4, 1, p.metalLight);
+  }
+
+  // 胸甲条纹
+  drawRotatedShape(cx, bodyY, 0, angle, (lx, ly) => {
+    if (char.class === 'assault') {
+      // 水平装甲条纹
+      for (let i = -1; i <= 1; i++) {
+        pixRect(Math.round(lx) - 6, Math.round(ly) + i * 3, 13, 1, p.accent, 0.5);
+      }
+    } else if (char.class === 'support') {
+      // 弧形装甲线
+      for (let i = 0; i < 4; i++) {
+        const a = i * 0.6;
+        for (let r2 = 5; r2 <= 7; r2++) {
+          const px = Math.round(lx) + Math.round(Math.cos(a) * r2);
+          const py = Math.round(ly) + Math.round(Math.sin(a) * r2);
+          pix(px, py, p.accent, 0.4);
+        }
+      }
+    } else {
+      // 交叉纹路
+      for (let i = -6; i <= 6; i += 2) {
+        pix(Math.round(lx) + i, Math.round(ly) + Math.round(i * 0.5), p.accent, 0.3);
+        pix(Math.round(lx) + i, Math.round(ly) - Math.round(i * 0.5), p.accent, 0.3);
+      }
+    }
+  });
+
+  // 腰带
+  drawRotatedShape(cx, bodyY + 5, 0, angle, (lx, ly) => {
+    pixRect(Math.round(lx) - 7, Math.round(ly), 15, 2, p.metal);
+    pixRect(Math.round(lx) - 7, Math.round(ly), 15, 1, p.metalLight);
+  });
+
+  // 装饰金边
+  drawRotatedShape(cx, bodyY, 0, angle, (lx, ly) => {
+    if (char.class === 'assault') {
+      // 六边形轮廓金边
+      for (let y = -9; y <= 9; y++)
+        for (let x = -9; x <= 9; x++) {
+          const q = Math.abs(x), dy = Math.abs(y);
+          const onEdge = (q + dy * 0.5 >= 8.5 && q + dy * 0.5 <= 9.5);
+          if (onEdge) pix(Math.round(lx)+x, Math.round(ly)+y, p.trim, 0.4);
+        }
+    }
+  });
+}
+
+// 能量核心
+function drawCore(cx, cy, p, t) {
+  const coreY = cy - 2;
+  const pulse = 0.7 + Math.sin(t * 3) * 0.3;
+  const r = Math.round(2 + pulse);
+
+  // 核心外光
+  pixCircle(cx, coreY, r + 2, p.core, 0.2 * pulse);
+  // 核心
+  pixCircle(cx, coreY, r, p.core, 0.8);
+  // 核心亮点
+  pixCircle(cx, coreY, Math.max(1, r - 1), '#ffffff', 0.6 * pulse);
+  pix(cx, coreY, '#ffffff', pulse);
+
+  // 能量射线
+  if (Math.sin(t * 4) > 0.5) {
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + t;
+      pix(cx + Math.round(Math.cos(a) * (r + 2)), coreY + Math.round(Math.sin(a) * (r + 2)), p.core, 0.5);
+    }
+  }
+}
+
+// 头部/头盔
+function drawHead(cx, cy, p, char, angle, t) {
+  const headY = cy - 12;
+
+  // 头盔主体
+  pixCircle(cx, headY, 5, p.metal);
+  pixCircle(cx, headY - 1, 4, p.metalLight, 0.5);
+  pixCircle(cx, headY + 1, 5, p.bodyDark, 0.3);
+
+  // 头盔顶部装饰
+  if (char.class === 'assault') {
+    // 尖顶
+    pixRect(cx - 1, headY - 6, 2, 2, p.trim);
+    pix(cx, headY - 7, p.accent, 0.7);
+  } else if (char.class === 'support') {
+    // 圆顶光环
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3 + t * 0.5;
+      pix(cx + Math.round(Math.cos(a) * 5), headY + Math.round(Math.sin(a) * 5), p.core, 0.4);
+    }
+  } else {
+    // 兜帽
+    pixRect(cx - 4, headY - 3, 8, 2, p.bodyDark, 0.6);
+  }
+
+  // 面甲/护目镜
+  const visorY = headY + 1;
+  const visorOffset = Math.round(Math.sin(angle) * 2);
+  pixRect(cx - 3 + visorOffset, visorY, 6, 2, p.visor, 0.8);
+  pixRect(cx - 2 + visorOffset, visorY, 4, 1, '#ffffff', 0.3);
+  // 护目镜发光
+  const vpulse = 0.5 + Math.sin(t * 2) * 0.3;
+  pix(cx + visorOffset, visorY, p.glow, vpulse);
+  pix(cx + 2 + visorOffset, visorY, p.glow, vpulse);
+}
+
+// 武器
+function drawWeapon(cx, cy, p, char, angle, t) {
+  const weaponY = cy - 1;
+  // 武器朝向（跟随旋转）
+  const dir = { x: Math.cos(angle), y: Math.sin(angle) };
+  const perp = { x: -dir.y, y: dir.x };
+
+  if (char.weapon === '突击步枪') {
+    drawAssaultRifle(cx, weaponY, dir, perp, p, t);
+  } else if (char.weapon === '冲锋枪') {
+    drawSMG(cx, weaponY, dir, perp, p, t);
+  } else if (char.weapon === '狙击枪') {
+    drawSniperRifle(cx, weaponY, dir, perp, p, t);
+  }
+}
+
+function drawAssaultRifle(cx, cy, dir, perp, p, t) {
+  const len = 16;
+  // 枪管
+  for (let i = 0; i < len; i++) {
+    const px = cx + Math.round(dir.x * (i + 8) + perp.x * 0);
+    const py = cy + Math.round(dir.y * (i + 8) + perp.y * 0);
+    pix(px, py, p.metal);
+    pix(px + Math.round(perp.x), py + Math.round(perp.y), p.metalLight, 0.5);
+  }
+  // 枪身
+  for (let i = 0; i < 6; i++) {
+    for (let w = -1; w <= 1; w++) {
+      const px = cx + Math.round(dir.x * (i + 4) + perp.x * w);
+      const py = cy + Math.round(dir.y * (i + 4) + perp.y * w);
+      pix(px, py, p.metal);
+    }
+  }
+  // 能量条
+  for (let i = 0; i < 4; i++) {
+    const px = cx + Math.round(dir.x * (i + 5));
+    const py = cy + Math.round(dir.y * (i + 5));
+    pix(px, py, p.glow, 0.6);
+  }
+  // 弹匣（下方）
+  const magX = cx + Math.round(dir.x * 5 + perp.x * 2);
+  const magY = cy + Math.round(dir.y * 5 + perp.y * 2);
+  pixRect(magX - 1, magY - 1, 3, 4, p.metalDark || p.bodyDark);
+  // 枪口闪光
+  const muzzleX = cx + Math.round(dir.x * 24);
+  const muzzleY = cy + Math.round(dir.y * 24);
+  if (Math.sin(t * 8) > 0.5) {
+    pixCircle(muzzleX, muzzleY, 3, p.glow, 0.7);
+    pixCircle(muzzleX, muzzleY, 1, '#ffffff', 0.9);
+    // 闪光射线
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + t;
+      pix(muzzleX + Math.round(Math.cos(a) * 3), muzzleY + Math.round(Math.sin(a) * 3), p.glow, 0.5);
+    }
+  }
+}
+
+function drawSMG(cx, cy, dir, perp, p, t) {
+  const len = 10;
+  for (let i = 0; i < len; i++) {
+    const px = cx + Math.round(dir.x * (i + 8));
+    const py = cy + Math.round(dir.y * (i + 8));
+    pix(px, py, p.metal);
+    pix(px + Math.round(perp.x), py + Math.round(perp.y), p.metalLight, 0.4);
+  }
+  // 散热片
+  for (let i = 0; i < 3; i++) {
+    const px = cx + Math.round(dir.x * (i + 9) + perp.x * 1);
+    const py = cy + Math.round(dir.y * (i + 9) + perp.y * 1);
+    pix(px, py, p.metalLight, 0.5);
+    const px2 = cx + Math.round(dir.x * (i + 9) - perp.x * 1);
+    const py2 = cy + Math.round(dir.y * (i + 9) - perp.y * 1);
+    pix(px2, py2, p.metalLight, 0.5);
+  }
+  // 长弹匣
+  const magX = cx + Math.round(dir.x * 4 + perp.x * 2);
+  const magY = cy + Math.round(dir.y * 4 + perp.y * 2);
+  pixRect(magX - 1, magY - 1, 3, 5, p.bodyDark);
+  // 冷却光
+  if (Math.sin(t * 2) > 0) {
+    for (let i = 0; i < 3; i++) {
+      const px = cx + Math.round(dir.x * (i + 9));
+      const py = cy + Math.round(dir.y * (i + 9));
+      pix(px, py, p.core, 0.3);
+    }
+  }
+}
+
+function drawSniperRifle(cx, cy, dir, perp, p, t) {
+  const len = 24;
+  // 长枪管
+  for (let i = 0; i < len; i++) {
+    const px = cx + Math.round(dir.x * (i + 8));
+    const py = cy + Math.round(dir.y * (i + 8));
+    pix(px, py, p.metalDark || p.bodyDark);
+    pix(px + Math.round(perp.x), py + Math.round(perp.y), p.metal, 0.6);
+  }
+  // 瞄准镜
+  const scopeCx = cx + Math.round(dir.x * 14);
+  const scopeCy = cy + Math.round(dir.y * 14);
+  pixRect(scopeCx - 1 + Math.round(perp.x * 2), scopeCy - 1 + Math.round(perp.y * 2), 3, 5, p.metalDark || p.bodyDark);
+  // 镜片
+  const glint = Math.sin(t * 1.5) > 0.3;
+  if (glint) {
+    pix(scopeCx + Math.round(perp.x * 2), scopeCy + 1 + Math.round(perp.y * 2), p.glow, 0.8);
+    pix(scopeCx + Math.round(perp.x * 2), scopeCy + 1 + Math.round(perp.y * 2), '#ffffff', 0.5);
+  }
+  // 枪托
+  for (let i = 0; i < 4; i++) {
+    const px = cx + Math.round(dir.x * (2 - i) + perp.x * 0);
+    const py = cy + Math.round(dir.y * (2 - i) + perp.y * 0);
+    pixRect(px - 1, py - 1, 3, 3, p.metal);
+  }
+  // 能量线
+  for (let i = 0; i < 8; i++) {
+    const px = cx + Math.round(dir.x * (i + 26));
+    const py = cy + Math.round(dir.y * (i + 26));
+    pix(px, py, p.glow, 0.1 * (1 - i / 8));
+  }
+}
+
+// 特效层
+function drawEffects(cx, cy, p, char, t) {
+  // 能量粒子
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + t * 0.8;
+    const r = 13 + Math.sin(t * 2 + i) * 2;
+    const px = cx + Math.round(Math.cos(a) * r);
+    const py = cy + Math.round(Math.sin(a) * r);
+    pix(px, py, p.core, 0.4 + Math.sin(t * 3 + i) * 0.2);
+  }
+
+  // 职业特效
+  if (char.class === 'support') {
+    // 治疗光环
+    const r = 16 + Math.sin(t * 1.5) * 1;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + t * 0.5;
+      const px = cx + Math.round(Math.cos(a) * r);
+      const py = cy + Math.round(Math.sin(a) * r);
+      pix(px, py, p.core, 0.2);
+    }
+  } else if (char.class === 'recon') {
+    // 拖尾残影
+    for (let i = 1; i <= 3; i++) {
+      const a = rotation + Math.PI + (i * 0.1);
+      const px = cx + Math.round(Math.cos(a) * (10 + i * 2));
+      const py = cy + Math.round(Math.sin(a) * (10 + i * 2));
+      pixCircle(px, py, 3, p.glow, 0.08 / i);
+    }
+  } else if (char.class === 'assault') {
+    // 尾焰
+    const dir = { x: Math.cos(rotation), y: Math.sin(rotation) };
+    for (let i = 1; i <= 4; i++) {
+      const px = cx - Math.round(dir.x * (6 + i * 2));
+      const py = cy - Math.round(dir.y * (6 + i * 2));
+      pix(px, py, p.glow, 0.2 / i);
+      pix(px, py, p.accent, 0.15 / i);
+    }
+  }
+
+  // 爆头圈
+  const hr = 3;
+  const headY = cy - 12;
+  ctx.strokeStyle = `rgba(255,255,255,${0.2 + Math.sin(t * 3) * 0.1})`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(cx * PIX, headY * PIX, hr * PIX, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+// 线框调试
+function drawWireframe(cx, cy, char, angle) {
+  ctx.strokeStyle = 'rgba(0,255,100,0.3)';
+  ctx.lineWidth = 1;
+  // 中心十字
+  ctx.beginPath();
+  ctx.moveTo(cx * PIX - 20, cy * PIX);
+  ctx.lineTo(cx * PIX + 20, cy * PIX);
+  ctx.moveTo(cx * PIX, cy * PIX - 20);
+  ctx.lineTo(cx * PIX, cy * PIX + 20);
+  ctx.stroke();
+  // 旋转方向
+  ctx.strokeStyle = 'rgba(255,100,0,0.5)';
+  ctx.beginPath();
+  ctx.moveTo(cx * PIX, cy * PIX);
+  ctx.lineTo(cx * PIX + Math.cos(angle) * 60, cy * PIX + Math.sin(angle) * 60);
+  ctx.stroke();
+}
+
+// 旋转形状绘制
+function drawRotatedShape(cx, cy, offset, angle, drawFn) {
+  // 对俯视角，旋转影响装饰元素位置
+  // 简化：直接在中心绘制，某些元素偏移
+  drawFn(cx, cy);
+}
+
+// ============================================================
+// 动画循环
+// ============================================================
+let lastTime = 0;
+function loop(now) {
+  const dt = (now - lastTime) / 1000;
+  lastTime = now;
+  animTime += dt;
+
+  // 旋转
+  if (rotMode === 'auto') rotation += dt * 0.5;
+  else if (rotMode === 'left') rotation -= dt * 1.5;
+  else if (rotMode === 'right') rotation += dt * 1.5;
+
+  drawCharacter();
+  document.getElementById('ivRot').textContent = Math.round((rotation * 180 / Math.PI) % 360) + '°';
+  requestAnimationFrame(loop);
+}
+
+// ============================================================
+// UI更新
+// ============================================================
+function updateUI() {
+  const c = CHARS[currentChar];
+  const teamIcon = c.team === 'A' ? '🟥' : '🟦';
+  document.getElementById('charName').textContent = `${teamIcon} ${c.name} · ${c.class}`;
+  document.getElementById('charMeta').textContent = `HP:${c.hp} | 移速:${c.speed} | ${c.weapon}`;
+  document.getElementById('ivHp').textContent = c.hp;
+  document.getElementById('ivSpd').textContent = c.speed;
+  document.getElementById('ivAcc').textContent = c.acc;
+  document.getElementById('ivRng').textContent = c.rng;
+  document.getElementById('ivHs').textContent = c.hs;
+
+  document.getElementById('charInfo').innerHTML = `
+    <div class="info-row"><span class="k">阵营</span><span class="v">${teamIcon} ${c.team==='A'?'具现之子':'虚无行者'}</span></div>
+    <div class="info-row"><span class="k">职业</span><span class="v">${c.class}</span></div>
+    <div class="info-row"><span class="k">主武器</span><span class="v">${c.weapon}</span></div>
+    <div class="info-row"><span class="k">最佳距离</span><span class="v">${c.best}</span></div>
+    <div class="info-row"><span class="k">角色ID</span><span class="v">${currentChar}</span></div>
+  `;
+
+  const layers = [
+    {n:'L0 地面层',d:'网格 + 中心标记'},
+    {n:'L1 阴影层',d:'椭圆投影 <b>alpha 0.35</b>'},
+    {n:'L2 光晕层',d:`呼吸脉冲 <b>16-18px</b>`},
+    {n:'L3 脚部层',d:'双脚底座 + 金属高光'},
+    {n:'L4 身体层',d:c.class==='突击兵'?'六边形主体':c.class==='支援兵'?'圆形主体':'菱形主体'},
+    {n:'L5 装甲层',d:'肩甲 + 胸甲条纹 + 腰带 + 金边'},
+    {n:'L6 核心层',d:`能量核心 <b>${c.palette.core}</b> 脉冲`},
+    {n:'L7 头部层',d:'头盔 + 面甲/护目镜发光'},
+    {n:'L8 武器层',d:`${c.weapon} 枪管+弹匣+枪口闪光`},
+    {n:'L9 特效层',d:c.class==='支援兵'?'治疗光环':c.class==='侦察兵'?'残影拖尾':'能量尾焰'}
+  ];
+  document.getElementById('layerList').innerHTML = layers.map(l =>
+    `<div class="li"><b>${l.n}</b><br>${l.d}</div>`
+  ).join('');
+
+  document.getElementById('charDesc').textContent = c.desc;
+}
+
+// ============================================================
+// 事件
+// ============================================================
+document.querySelectorAll('.char-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.char-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentChar = chip.dataset.id;
+    updateUI();
+  });
+});
+
+document.getElementById('rotLeft').addEventListener('click', () => { rotMode = 'left'; setRotActive('rotLeft'); });
+document.getElementById('rotRight').addEventListener('click', () => { rotMode = 'right'; setRotActive('rotRight'); });
+document.getElementById('rotAuto').addEventListener('click', () => { rotMode = 'auto'; setRotActive('rotAuto'); });
+document.getElementById('rotStop').addEventListener('click', () => { rotMode = 'stop'; setRotActive('rotStop'); });
+
+function setRotActive(id) {
+  ['rotLeft','rotRight','rotAuto','rotStop'].forEach(i => {
+    document.getElementById(i).classList.toggle('active', i === id);
+  });
+}
+
+document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(2.5, zoom + 0.25); });
+document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.5, zoom - 0.25); });
+
+document.getElementById('tgShadow').addEventListener('click', (e) => { showShadow = !showShadow; e.target.classList.toggle('active'); });
+document.getElementById('tgGlow').addEventListener('click', (e) => { showGlow = !showGlow; e.target.classList.toggle('active'); });
+document.getElementById('tgWire').addEventListener('click', (e) => { showWire = !showWire; e.target.classList.toggle('active'); });
+document.getElementById('tgGrid').addEventListener('click', (e) => { showGround = !showGround; e.target.classList.toggle('active'); });
+
+// 启动
+updateUI();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

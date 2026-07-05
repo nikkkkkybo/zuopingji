@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>虚实之战 · 融合地图模型图 v2.0 (复杂战术版)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0a0f18 0%, #151b26 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', 'PingFang SC', sans-serif;
+            color: #c8d8e8;
+        }
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #f3c26b, #ff9944);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            text-align: center;
+            color: #5a7a9a;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .maps-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(520px, 1fr));
+            gap: 24px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        .map-card {
+            background: linear-gradient(145deg, #1a2230, #121820);
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid rgba(100,140,200,0.15);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        }
+        .map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .map-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #f3c26b;
+        }
+        .map-icon { font-size: 20px; margin-right: 6px; }
+        .map-difficulty {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: rgba(100,140,200,0.15);
+            color: #8ab4c8;
+        }
+        .map-canvas {
+            width: 100%;
+            aspect-ratio: 2/1;
+            border-radius: 8px;
+            background: #0a0f14;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        .map-info {
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+        .fusion-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            margin-right: 6px;
+        }
+        .tag-left { background: rgba(255,100,100,0.2); color: #ff8888; }
+        .tag-right { background: rgba(100,100,255,0.2); color: #8888ff; }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+            padding: 16px;
+            background: rgba(20,28,40,0.6);
+            border-radius: 12px;
+            justify-content: center;
+            max-width: 1800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #8a9ab0;
+        }
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .tactical-note {
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: rgba(243,194,107,0.1);
+            border-left: 3px solid #f3c26b;
+            border-radius: 0 6px 6px 0;
+            font-size: 11px;
+            color: #c8b88a;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔥 虚实之战 · 融合地图模型图 v2.0</h1>
+    <div class="subtitle">15种融合地图 · 128×64格 · 左右地形混合 · 5v5战术优化</div>
+    
+    <div class="maps-container" id="mapsContainer"></div>
+    
+    <div class="legend">
+        <div class="legend-item"><div class="legend-color" style="background:#ff4422"></div>岩浆/危险区</div>
+        <div class="legend-item"><div class="legend-color" style="background:#44aaff"></div>冰面/减速区</div>
+        <div class="legend-item"><div class="legend-color" style="background:#8844ff"></div>虚空/即死区</div>
+        <div class="legend-item"><div class="legend-color" style="background:#44ffaa"></div>水域/触手区</div>
+        <div class="legend-item"><div class="legend-color" style="background:#66cc44"></div>植被/废墟</div>
+        <div class="legend-item"><div class="legend-color" style="background:#ffcc44"></div>网格/不稳定区</div>
+        <div class="legend-item"><div class="legend-color" style="background:#334455"></div>墙体/掩体</div>
+        <div class="legend-item"><div class="legend-color" style="background:#ffcc00"></div>物资点</div>
+        <div class="legend-item"><div class="legend-color" style="background:#ff4444"></div>红队复活点</div>
+        <div class="legend-item"><div class="legend-color" style="background:#4444ff"></div>蓝队复活点</div>
+        <div class="legend-item"><div class="legend-color" style="background:#ff6600"></div>狙击点</div>
+        <div class="legend-item"><div class="legend-color" style="background:#00ff88"></div>埋伏点</div>
+        <div class="legend-item"><div class="legend-color" style="background:#ff00ff"></div>快速通道</div>
+    </div>
+
+<script>
+// ==================== 基础地图配置 ====================
+const BASE_MAPS = {
+    ash: { name: '灰烬广场', icon: '🔥', color: '#ff4422', effect: 'lava' },
+    ice: { name: '永冻深渊', icon: '❄️', color: '#44aaff', effect: 'ice' },
+    void: { name: '虚空猎场', icon: '⚡', color: '#8844ff', effect: 'void' },
+    abyss: { name: '深渊螺旋', icon: '🌊', color: '#44ffaa', effect: 'abyss' },
+    ruins: { name: '残响废墟', icon: '🌿', color: '#66cc44', effect: 'collapse' },
+    weave: { name: '编织之殿', icon: '🌀', color: '#ffcc44', effect: 'grid' }
+};
+
+// ==================== 15种融合地图配置 ====================
+const FUSION_MAPS = [
+    { id: 'F-01', left: 'ash', right: 'ice', name: '冰火交界', difficulty: '⭐⭐⭐⭐',
+      desc: '左侧岩浆喷涌，右侧冰封千里，中央是冰火交融的战场',
+      features: ['冰火双地形', '中央缓冲区', '侧翼温度差'] },
+    { id: 'F-02', left: 'ash', right: 'void', name: '焚烬虚空', difficulty: '⭐⭐⭐⭐⭐',
+      desc: '岩浆与虚空的对决，毁灭性的双重威胁',
+      features: ['双重危险区', '狭窄安全通道', '高风险高回报'] },
+    { id: 'F-03', left: 'ash', right: 'abyss', name: '熔岩深渊', difficulty: '⭐⭐⭐⭐',
+      desc: '岩浆流入深渊，形成独特的熔岩瀑布地形',
+      features: ['熔岩瀑布', '螺旋下降', '立体战斗'] },
+    { id: 'F-04', left: 'ash', right: 'ruins', name: '燃烧废墟', difficulty: '⭐⭐⭐',
+      desc: '废墟在岩浆中燃烧，残垣断壁间危机四伏',
+      features: ['燃烧建筑', '坍塌风险', '掩体丰富'] },
+    { id: 'F-05', left: 'ash', right: 'weave', name: '熔融网格', difficulty: '⭐⭐⭐⭐',
+      desc: '不稳定的网格在岩浆上漂浮，随时可能沉没',
+      features: ['浮动平台', '沉没机制', '时机把控'] },
+    { id: 'F-06', left: 'ice', right: 'void', name: '冰封虚空', difficulty: '⭐⭐⭐⭐⭐',
+      desc: '绝对零度遇上虚空裂缝，空间都被撕裂',
+      features: ['空间撕裂', '滑行+即死', '极限操作'] },
+    { id: 'F-07', left: 'ice', right: 'abyss', name: '冰海漩涡', difficulty: '⭐⭐⭐⭐',
+      desc: '冰面下的水域形成巨大漩涡，冰层随时破裂',
+      features: ['破裂冰面', '水下漩涡', '动态地形'] },
+    { id: 'F-08', left: 'ice', right: 'ruins', name: '霜冻遗迹', difficulty: '⭐⭐⭐',
+      desc: '被冰雪覆盖的古老遗迹，静谧中暗藏杀机',
+      features: ['冰雪覆盖', '古老机关', '伏击圣地'] },
+    { id: 'F-09', left: 'ice', right: 'weave', name: '晶格冰原', difficulty: '⭐⭐⭐⭐',
+      desc: '冰晶与网格交织，形成独特的光学迷宫',
+      features: ['光学迷宫', '反射效果', '视觉干扰'] },
+    { id: 'F-10', left: 'void', right: 'abyss', name: '虚空之海', difficulty: '⭐⭐⭐⭐⭐',
+      desc: '虚空裂缝与深渊水域融合，形成吞噬一切的漩涡',
+      features: ['虚空漩涡', '双重即死', '边缘战斗'] },
+    { id: 'F-11', left: 'void', right: 'ruins', name: '虚空遗迹', difficulty: '⭐⭐⭐⭐',
+      desc: '被虚空侵蚀的遗迹，部分建筑已消失于虚无',
+      features: ['虚空侵蚀', '消失建筑', '不稳定掩体'] },
+    { id: 'F-12', left: 'void', right: 'weave', name: '裂隙网格', difficulty: '⭐⭐⭐⭐⭐',
+      desc: '虚空裂缝在网格上蔓延，空间结构极度不稳定',
+      features: ['空间不稳定', '传送风险', '随机传送'] },
+    { id: 'F-13', left: 'abyss', right: 'ruins', name: '沉没废墟', difficulty: '⭐⭐⭐',
+      desc: '被水淹没的废墟，水下隐藏着古老的秘密',
+      features: ['水下探索', '古老秘密', '水位变化'] },
+    { id: 'F-14', left: 'abyss', right: 'weave', name: '流体网格', difficulty: '⭐⭐⭐⭐',
+      desc: '水流在网格间流动，形成独特的水利系统',
+      features: ['水利系统', '流向控制', '动态水流'] },
+    { id: 'F-15', left: 'ruins', right: 'weave', name: '编织废墟', difficulty: '⭐⭐⭐',
+      desc: '废墟被神秘的网格力量重构，建筑形态不断变化',
+      features: ['重构建筑', '形态变化', '适应性战术'] }
+];
+
+// ==================== 网格生成函数 ====================
+function generateFusionGrid(leftType, rightType) {
+    const W = 128, H = 64;
+    const grid = Array(H).fill(null).map(() => Array(W).fill(0));
+    const mid = 64;
+    
+    // 外墙
+    for (let i = 0; i < W; i++) {
+        grid[0][i] = 1; grid[H-1][i] = 1;
+    }
+    for (let i = 0; i < H; i++) {
+        grid[i][0] = 1; grid[i][W-1] = 1;
+    }
+    
+    // 左侧地形 (0-63)
+    generateLeftSide(grid, leftType, 1, 1, 62, 62);
+    
+    // 右侧地形 (64-126)
+    generateRightSide(grid, rightType, 65, 1, 62, 62);
+    
+    // 中央交界区 (32格宽混合区: 48-79)
+    generateMixZone(grid, leftType, rightType, 48, 1, 32, 62);
+    
+    // 添加战术点位
+    addTacticalPoints(grid);
+    
+    return grid;
+}
+
+function generateLeftSide(grid, type, startX, startY, w, h) {
+    const centerY = 32;
+    
+    switch(type) {
+        case 'ash': // 岩浆地形
+            // 中央岩浆带
+            for (let y = 20; y < 44; y++) {
+                for (let x = startX + 10; x < startX + 30; x++) {
+                    const dist = Math.sqrt((x - (startX + 20))**2 + (y - centerY)**2);
+                    if (dist < 12) grid[y][x] = 2;
+                }
+            }
+            // 侧翼墙体
+            for (let y = 10; y < 54; y += 8) {
+                for (let x = startX + 5; x < startX + 15; x++) {
+                    if (Math.random() > 0.3) grid[y][x] = 1;
+                }
+            }
+            break;
+            
+        case 'ice': // 冰面地形
+            // 冰面区域
+            for (let y = 16; y < 48; y++) {
+                for (let x = startX + 8; x < startX + 32; x++) {
+                    const dist = Math.sqrt((x - (startX + 20))**2 + (y - centerY)**2);
+                    if (dist < 15) grid[y][x] = 3;
+                }
+            }
+            // 冰柱
+            for (let y = 8; y < 56; y += 10) {
+                for (let x = startX + 12; x < startX + 28; x += 6) {
+                    grid[y][x] = 1;
+                    if (y + 1 < 62) grid[y+1][x] = 1;
+                }
+            }
+            break;
+            
+        case 'void': // 虚空地形
+            // X形虚空裂缝
+            for (let i = -10; i <= 10; i++) {
+                const y1 = centerY + i;
+                const x1 = startX + 20 + i;
+                const x2 = startX + 20 - i;
+                if (y1 >= 0 && y1 < 64) {
+                    if (x1 >= startX && x1 < startX + 40) grid[y1][x1] = 4;
+                    if (x2 >= startX && x2 < startX + 40) grid[y1][x2] = 4;
+                }
+            }
+            // 悬浮平台
+            const platforms = [
+                {x: startX + 10, y: 16, w: 6, h: 6},
+                {x: startX + 24, y: 16, w: 6, h: 6},
+                {x: startX + 10, y: 42, w: 6, h: 6},
+                {x: startX + 24, y: 42, w: 6, h: 6}
+            ];
+            platforms.forEach(p => {
+                for (let y = p.y; y < p.y + p.h && y < 62; y++) {
+                    for (let x = p.x; x < p.x + p.w && x < startX + 40; x++) {
+                        if (y === p.y || y === p.y + p.h - 1 || x === p.x || x === p.x + p.w - 1) {
+                            grid[y][x] = 1;
+                        }
+                    }
+                }
+            });
+            break;
+            
+        case 'abyss': // 水域地形
+            // 螺旋水道
+            for (let t = 0; t < 15; t += 0.3) {
+                const r = 3 + t * 0.8;
+                const x = Math.floor(startX + 20 + r * Math.cos(t * 0.5));
+                const y = Math.floor(centerY + r * Math.sin(t * 0.5));
+                if (x >= startX && x < startX + 40 && y >= 0 && y < 64) {
+                    grid[y][x] = 5;
+                }
+            }
+            // 螺旋墙体
+            for (let t = 2; t < 13; t += 0.3) {
+                const r = 5 + t * 0.9;
+                const x = Math.floor(startX + 20 + r * Math.cos(t * 0.5 + 0.3));
+                const y = Math.floor(centerY + r * Math.sin(t * 0.5 + 0.3));
+                if (x >= startX && x < startX + 40 && y >= 0 && y < 64 && grid[y][x] === 0) {
+                    grid[y][x] = 1;
+                }
+            }
+            break;
+            
+        case 'ruins': // 废墟地形
+            // 破损建筑
+            const buildings = [
+                {x: startX + 8, y: 10, w: 8, h: 8},
+                {x: startX + 24, y: 10, w: 8, h: 8},
+                {x: startX + 8, y: 46, w: 8, h: 8},
+                {x: startX + 24, y: 46, w: 8, h: 8}
+            ];
+            buildings.forEach(b => {
+                for (let y = b.y; y < b.y + b.h && y < 62; y++) {
+                    for (let x = b.x; x < b.x + b.w && x < startX + 40; x++) {
+                        if (Math.random() > 0.4) {
+                            if (y === b.y || y === b.y + b.h - 1 || x === b.x || x === b.x + b.w - 1) {
+                                grid[y][x] = 1;
+                            }
+                        }
+                    }
+                }
+            });
+            // 随机碎石
+            for (let i = 0; i < 20; i++) {
+                const x = startX + 5 + Math.floor(Math.random() * 30);
+                const y = 8 + Math.floor(Math.random() * 48);
+                if (grid[y][x] === 0) grid[y][x] = 1;
+            }
+            break;
+            
+        case 'weave': // 网格地形
+            // 网格图案
+            for (let y = 18; y < 46; y++) {
+                for (let x = startX + 8; x < startX + 32; x++) {
+                    if ((x + y) % 4 === 0) {
+                        grid[y][x] = 6;
+                    }
+                }
+            }
+            // 传送带路径
+            for (let y = 8; y < 56; y += 10) {
+                for (let x = startX + 6; x < startX + 34; x++) {
+                    grid[y][x] = 1;
+                }
+            }
+            break;
+    }
+}
+
+function generateRightSide(grid, type, startX, startY, w, h) {
+    // 镜像左侧逻辑，但适应右侧坐标
+    const centerY = 32;
+    
+    switch(type) {
+        case 'ash':
+            for (let y = 20; y < 44; y++) {
+                for (let x = startX + 10; x < startX + 30 && x < 127; x++) {
+                    const dist = Math.sqrt((x - (startX + 20))**2 + (y - centerY)**2);
+                    if (dist < 12) grid[y][x] = 2;
+                }
+            }
+            for (let y = 10; y < 54; y += 8) {
+                for (let x = startX + 20; x < startX + 30 && x < 127; x++) {
+                    if (Math.random() > 0.3) grid[y][x] = 1;
+                }
+            }
+            break;
+            
+        case 'ice':
+            for (let y = 16; y < 48; y++) {
+                for (let x = startX + 8; x < startX + 32 && x < 127; x++) {
+                    const dist = Math.sqrt((x - (startX + 20))**2 + (y - centerY)**2);
+                    if (dist < 15) grid[y][x] = 3;
+                }
+            }
+            for (let y = 8; y < 56; y += 10) {
+                for (let x = startX + 12; x < startX + 28 && x < 127; x += 6) {
+                    grid[y][x] = 1;
+                    if (y + 1 < 62) grid[y+1][x] = 1;
+                }
+            }
+            break;
+            
+        case 'void':
+            for (let i = -10; i <= 10; i++) {
+                const y1 = centerY + i;
+                const x1 = startX + 20 + i;
+                const x2 = startX + 20 - i;
+                if (y1 >= 0 && y1 < 64) {
+                    if (x1 >= startX && x1 < 127) grid[y1][x1] = 4;
+                    if (x2 >= startX && x2 < 127) grid[y1][x2] = 4;
+                }
+            }
+            const platforms = [
+                {x: startX + 10, y: 16, w: 6, h: 6},
+                {x: startX + 24, y: 16, w: 6, h: 6},
+                {x: startX + 10, y: 42, w: 6, h: 6},
+                {x: startX + 24, y: 42, w: 6, h: 6}
+            ];
+            platforms.forEach(p => {
+                for (let y = p.y; y < p.y + p.h && y < 62; y++) {
+                    for (let x = p.x; x < p.x + p.w && x < 127; x++) {
+                        if (y === p.y || y === p.y + p.h - 1 || x === p.x || x === p.x + p.w - 1) {
+                            grid[y][x] = 1;
+                        }
+                    }
+                }
+            });
+            break;
+            
+        case 'abyss':
+            for (let t = 0; t < 15; t += 0.3) {
+                const r = 3 + t * 0.8;
+                const x = Math.floor(startX + 20 + r * Math.cos(t * 0.5 + Math.PI));
+                const y = Math.floor(centerY + r * Math.sin(t * 0.5 + Math.PI));
+                if (x >= startX && x < 127 && y >= 0 && y < 64) {
+                    grid[y][x] = 5;
+                }
+            }
+            break;
+            
+        case 'ruins':
+            const buildings = [
+                {x: startX + 8, y: 10, w: 8, h: 8},
+                {x: startX + 24, y: 10, w: 8, h: 8},
+                {x: startX + 8, y: 46, w: 8, h: 8},
+                {x: startX + 24, y: 46, w: 8, h: 8}
+            ];
+            buildings.forEach(b => {
+                for (let y = b.y; y < b.y + b.h && y < 62; y++) {
+                    for (let x = b.x; x < b.x + p.w && x < 127; x++) {
+                        if (Math.random() > 0.4) {
+                            if (y === b.y || y === b.y + b.h - 1 || x === b.x || x === b.x + b.w - 1) {
+                                grid[y][x] = 1;
+                            }
+                        }
+                    }
+                }
+            });
+            break;
+            
+        case 'weave':
+            for (let y = 18; y < 46; y++) {
+                for (let x = startX + 8; x < startX + 32 && x < 127; x++) {
+                    if ((x + y) % 4 === 0) {
+                        grid[y][x] = 6;
+                    }
+                }
+            }
+            break;
+    }
+}
+
+function generateMixZone(grid, leftType, rightType, startX, startY, w, h) {
+    // 中央32格混合区 - 两种地形的过渡
+    const centerY = 32;
+    
+    // 渐变混合
+    for (let y = 18; y < 46; y++) {
+        for (let x = startX; x < startX + w && x < 127; x++) {
+            const blend = (x - startX) / w;
+            
+            // 根据混合比例决定地形
+            if (Math.random() < 0.3) {
+                if (blend < 0.5) {
+                    // 左侧主导
+                    grid[y][x] = getMixedCell(leftType, rightType, 1 - blend * 2);
+                } else {
+                    // 右侧主导
+                    grid[y][x] = getMixedCell(rightType, leftType, (blend - 0.5) * 2);
+                }
+            }
+        }
+    }
+    
+    // 中央桥梁/通道
+    for (let y = 28; y < 36; y++) {
+        for (let x = startX + 8; x < startX + 24 && x < 127; x++) {
+            grid[y][x] = 0; // 清空为安全通道
+        }
+    }
+}
+
+function getMixedCell(primary, secondary, ratio) {
+    const typeMap = {
+        'ash': 2, 'ice': 3, 'void': 4, 'abyss': 5, 'ruins': 1, 'weave': 6
+    };
+    return Math.random() < ratio ? typeMap[primary] : typeMap[secondary];
+}
+
+function addTacticalPoints(grid) {
+    // 狙击点
+    const sniperPoints = [
+        {x: 12, y: 10}, {x: 12, y: 54},
+        {x: 116, y: 10}, {x: 116, y: 54}
+    ];
+    sniperPoints.forEach(p => {
+        if (p.x < 128 && p.y < 64) grid[p.y][p.x] = 7;
+    });
+    
+    // 埋伏点
+    const ambushPoints = [
+        {x: 28, y: 24}, {x: 28, y: 40},
+        {x: 100, y: 24}, {x: 100, y: 40}
+    ];
+    ambushPoints.forEach(p => {
+        if (p.x < 128 && p.y < 64) grid[p.y][p.x] = 8;
+    });
+    
+    // 快速通道
+    const fastLanes = [
+        {x: 32, y: 8}, {x: 32, y: 56},
+        {x: 96, y: 8}, {x: 96, y: 56}
+    ];
+    fastLanes.forEach(p => {
+        if (p.x < 128 && p.y < 64) grid[p.y][p.x] = 9;
+    });
+}
+
+// ==================== 渲染函数 ====================
+function drawFusionMap(canvas, mapData) {
+    const ctx = canvas.getContext('2d');
+    const cellW = canvas.width / 128;
+    const cellH = canvas.height / 64;
+    
+    // 背景渐变
+    const leftColor = BASE_MAPS[mapData.left].color;
+    const rightColor = BASE_MAPS[mapData.right].color;
+    
+    const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+    bgGrad.addColorStop(0, darken(leftColor, 60));
+    bgGrad.addColorStop(0.45, leftColor + '22');
+    bgGrad.addColorStop(0.5, '#0a0f14');
+    bgGrad.addColorStop(0.55, rightColor + '22');
+    bgGrad.addColorStop(1, darken(rightColor, 60));
+    
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // 绘制网格
+    const grid = generateFusionGrid(mapData.left, mapData.right);
+    
+    for (let y = 0; y < 64; y++) {
+        for (let x = 0; x < 128; x++) {
+            const cell = grid[y][x];
+            const px = x * cellW;
+            const py = y * cellH;
+            
+            switch(cell) {
+                case 1: // 墙体
+                    drawWall(ctx, px, py, cellW, cellH);
+                    break;
+                case 2: // 岩浆
+                    drawLava(ctx, px, py, cellW, cellH);
+                    break;
+                case 3: // 冰面
+                    drawIce(ctx, px, py, cellW, cellH);
+                    break;
+                case 4: // 虚空
+                    drawVoid(ctx, px, py, cellW, cellH);
+                    break;
+                case 5: // 水域
+                    drawWater(ctx, px, py, cellW, cellH);
+                    break;
+                case 6: // 网格
+                    drawGrid(ctx, px, py, cellW, cellH);
+                    break;
+                case 7: // 狙击点
+                    drawSniperPoint(ctx, px, py, cellW, cellH);
+                    break;
+                case 8: // 埋伏点
+                    drawAmbushPoint(ctx, px, py, cellW, cellH);
+                    break;
+                case 9: // 快速通道
+                    drawFastLane(ctx, px, py, cellW, cellH);
+                    break;
+            }
+        }
+    }
+    
+    // 绘制物资点
+    const supplies = [
+        {x: 32, y: 32}, {x: 64, y: 32}, {x: 96, y: 32},
+        {x: 48, y: 20}, {x: 80, y: 20},
+        {x: 48, y: 44}, {x: 80, y: 44}
+    ];
+    supplies.forEach(s => {
+        drawSupply(ctx, s.x * cellW, s.y * cellH, cellW, cellH);
+    });
+    
+    // 绘制复活点
+    // 红队 (左侧)
+    const redSpawns = [
+        {x: 8, y: 16}, {x: 8, y: 32}, {x: 8, y: 48},
+        {x: 16, y: 24}, {x: 16, y: 40}
+    ];
+    redSpawns.forEach((s, i) => {
+        drawSpawn(ctx, s.x * cellW, s.y * cellH, cellW, cellH, '#ff4444', 'R' + (i+1));
+    });
+    
+    // 蓝队 (右侧)
+    const blueSpawns = [
+        {x: 120, y: 16}, {x: 120, y: 32}, {x: 120, y: 48},
+        {x: 112, y: 24}, {x: 112, y: 40}
+    ];
+    blueSpawns.forEach((s, i) => {
+        drawSpawn(ctx, s.x * cellW, s.y * cellH, cellW, cellH, '#4444ff', 'B' + (i+1));
+    });
+    
+    // 中央分隔线
+    ctx.strokeStyle = '#ffffff22';
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(64 * cellW, 0);
+    ctx.lineTo(64 * cellW, canvas.height);
+    ctx.stroke();
+    ctx.setLineDash([]);
+}
+
+function drawWall(ctx, x, y, w, h) {
+    const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+    grad.addColorStop(0, '#4a5560');
+    grad.addColorStop(0.5, '#3a4550');
+    grad.addColorStop(1, '#2a3540');
+    
+    ctx.fillStyle = grad;
+    ctx.fillRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    
+    ctx.strokeStyle = '#5a6570';
+    ctx.lineWidth = 0.5;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+}
+
+function drawLava(ctx, x, y, w, h) {
+    const cx = x + w/2, cy = y + h/2;
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h)/2);
+    grad.addColorStop(0, '#ff6622');
+    grad.addColorStop(0.6, '#cc2200');
+    grad.addColorStop(1, '#881100');
+    
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, w, h);
+    
+    ctx.shadowColor = '#ff4422';
+    ctx.shadowBlur = 3;
+    ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+    ctx.shadowBlur = 0;
+}
+
+function drawIce(ctx, x, y, w, h) {
+    const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+    grad.addColorStop(0, '#aaddff');
+    grad.addColorStop(0.5, '#66aadd');
+    grad.addColorStop(1, '#4488bb');
+    
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, w, h);
+    
+    ctx.strokeStyle = '#ffffff44';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x + 2, y + h/2);
+    ctx.lineTo(x + w - 2, y + h/2 + 1);
+    ctx.stroke();
+}
+
+function drawVoid(ctx, x, y, w, h) {
+    const cx = x + w/2, cy = y + h/2;
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h)/2);
+    grad.addColorStop(0, '#000000');
+    grad.addColorStop(0.5, '#220044');
+    grad.addColorStop(1, '#440088');
+    
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, w, h);
+    
+    ctx.fillStyle = '#8844ff';
+    ctx.fillRect(cx - 0.5, cy - 0.5, 1, 1);
+}
+
+function drawWater(ctx, x, y, w, h) {
+    const grad = ctx.createLinearGradient(x, y + h, x, y);
+    grad.addColorStop(0, '#004466');
+    grad.addColorStop(1, '#0088aa');
+    
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, w, h);
+    
+    ctx.strokeStyle = '#00ccdd33';
+    ctx.beginPath();
+    ctx.arc(x + w/2, y + h/2, Math.min(w, h)/4, 0, Math.PI * 2);
+    ctx.stroke();
+}
+
+function drawGrid(ctx, x, y, w, h) {
+    ctx.fillStyle = (x + y) % 2 === 0 ? '#4a4a3a' : '#3a3a2a';
+    ctx.fillRect(x, y, w, h);
+    
+    ctx.strokeStyle = '#ffcc4444';
+    ctx.lineWidth = 0.5;
+    ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+}
+
+function drawSniperPoint(ctx, x, y, w, h) {
+    ctx.fillStyle = '#ff660066';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#ff6600';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+}
+
+function drawAmbushPoint(ctx, x, y, w, h) {
+    ctx.fillStyle = '#00ff8866';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#00ff88';
+    ctx.setLineDash([2, 2]);
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    ctx.setLineDash([]);
+}
+
+function drawFastLane(ctx, x, y, w, h) {
+    ctx.fillStyle = '#ff00ff33';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#ff00ff';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x + 2, y + h/2);
+    ctx.lineTo(x + w - 2, y + h/2);
+    ctx.stroke();
+}
+
+function drawSupply(ctx, x, y, w, h) {
+    const cx = x + w/2, cy = y + h/2;
+    
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h));
+    glow.addColorStop(0, '#ffcc0044');
+    glow.addColorStop(1, 'transparent');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - w/2, y - h/2, w * 2, h * 2);
+    
+    ctx.fillStyle = '#ffcc00';
+    ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+    ctx.strokeStyle = '#ffaa00';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+}
+
+function drawSpawn(ctx, x, y, w, h, color, label) {
+    const cx = x + w/2, cy = y + h/2;
+    
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h));
+    glow.addColorStop(0, color + '66');
+    glow.addColorStop(1, 'transparent');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - w/2, y - h/2, w * 2, h * 2);
+    
+    ctx.fillStyle = color;
+    ctx.font = `bold ${Math.min(w, h) * 0.5}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, cx, cy);
+}
+
+function darken(color, percent) {
+    const num = parseInt(color.replace('#', ''), 16);
+    const amt = Math.round(2.55 * percent);
+    const R = Math.max(0, (num >> 16) - amt);
+    const G = Math.max(0, ((num >> 8) & 0x00FF) - amt);
+    const B = Math.max(0, (num & 0x0000FF) - amt);
+    return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+}
+
+// ==================== 初始化 ====================
+function init() {
+    const container = document.getElementById('mapsContainer');
+    
+    FUSION_MAPS.forEach(map => {
+        const card = document.createElement('div');
+        card.className = 'map-card';
+        
+        const leftMap = BASE_MAPS[map.left];
+        const rightMap = BASE_MAPS[map.right];
+        
+        card.innerHTML = `
+            <div class="map-header">
+                <div class="map-title">
+                    <span class="map-icon">${leftMap.icon}${rightMap.icon}</span>
+                    ${map.id} · ${map.name}
+                </div>
+                <div class="map-difficulty">${map.difficulty}</div>
+            </div>
+            <canvas class="map-canvas" width="640" height="320" id="canvas-${map.id}"></canvas>
+            <div class="map-info">
+                <div style="margin-bottom:8px">
+                    <span class="fusion-tag tag-left">${leftMap.icon} ${leftMap.name}</span>
+                    <span style="color:#666">+</span>
+                    <span class="fusion-tag tag-right">${rightMap.icon} ${rightMap.name}</span>
+                </div>
+                <div style="color:#8ab4c8;margin-bottom:6px">${map.desc}</div>
+                <div class="tactical-note">
+                    <strong>战术要点：</strong>${map.features.join(' · ')}
+                </div>
+            </div>
+        `;
+        
+        container.appendChild(card);
+        
+        setTimeout(() => {
+            const canvas = document.getElementById(`canvas-${map.id}`);
+            drawFusionMap(canvas, map);
+        }, 100);
+    });
+}
+
+// 导出融合地图数据供游戏使用
+window.FUSION_MAP_DATA = FUSION_MAPS.map(m => ({
+    ...m,
+    grid: generateFusionGrid(m.left, m.right),
+    supplies: [{x: 32, y: 32}, {x: 64, y: 32}, {x: 96, y: 32}],
+    redSpawn: [{x: 8, y: 16}, {x: 8, y: 32}, {x: 8, y: 48}, {x: 16, y: 24}, {x: 16, y: 40}],
+    blueSpawn: [{x: 120, y: 16}, {x: 120, y: 32}, {x: 120, y: 48}, {x: 112, y: 24}, {x: 112, y: 40}]
+}));
+
+init();
+</script>
+</body>
+</html>

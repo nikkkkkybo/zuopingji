@@ -1,0 +1,1101 @@
+"<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏地图模型图 v5.0 - 增强复杂版</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #00d4ff;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            margin-bottom: 30px;
+        }
+        
+        h2 {
+            color: #ff6b6b;
+            border-left: 4px solid #ff6b6b;
+            padding-left: 15px;
+            margin-top: 40px;
+        }
+        
+        h3 {
+            color: #4ecdc4;
+            margin-top: 20px;
+        }
+        
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .map-container {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .map-title {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .map-variant {
+            padding: 5px 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        canvas {
+            border: 3px solid #00d4ff;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+            background: #000;
+        }
+        
+        .map-description {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            line-height: 1.8;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .feature-item {
+            padding: 10px;
+            background: rgba(78, 205, 196, 0.1);
+            border-left: 3px solid #4ecdc4;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .section-title {
+            color: #ffd93d;
+            font-size: 18px;
+            margin: 20px 0 10px 0;
+        }
+        
+        .design-principles {
+            background: linear-gradient(135deg, rgba(255,107,107,0.1) 0%, rgba(78,205,196,0.1) 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .design-principles h3 {
+            color: #ffd93d;
+            margin-top: 0;
+        }
+        
+        .principle-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .principle-item {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+        }
+        
+        .principle-icon {
+            font-size: 24px;
+        }
+        
+        .principle-text {
+            flex: 1;
+        }
+        
+        .principle-text strong {
+            color: #4ecdc4;
+        }
+    </style>
+</head>
+<body>
+    <h1>🗺️ 游戏地图模型图 v5.0</h1>
+    <h2 style="text-align:center; color:#4ecdc4;">增强复杂版 - 64×64 战术地图</h2>
+    
+    <div class="design-principles">
+        <h3>📐 v5.0 设计原则</h3>
+        <div class="principle-list">
+            <div class="principle-item">
+                <span class="principle-icon">🏛️</span>
+                <div class="principle-text">
+                    <strong>多层墙体结构</strong>
+                    <p>不仅有边界墙，还有内部墙体层，形成真正的迷宫</p>
+                </div>
+            </div>
+            <div class="principle-item">
+                <span class="principle-icon">🌀</span>
+                <div class="principle-text">
+                    <strong>曲折通道设计</strong>
+                    <p>L形、U形、锯齿形通道，大幅提升战术深度</p>
+                </div>
+            </div>
+            <div class="principle-item">
+                <span class="principle-icon">🎯</span>
+                <div class="principle-text">
+                    <strong>密集掩体分布</strong>
+                    <p>散布式小型掩体，提供更多战术选择</p>
+                </div>
+            </div>
+            <div class="principle-item">
+                <span class="principle-icon">⚡</span>
+                <div class="principle-text">
+                    <strong>多样化地形效果</strong>
+                    <p>多种地形危险区，增加对局变数</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <h2>📋 图例说明</h2>
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-color" style="background: #2d3436;"></div>
+            <span>墙体 (cell=1)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #e74c3c;"></div>
+            <span>岩浆/虚空/坍塌 (cell=2)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #3498db;"></div>
+            <span>冰面减速区 (cell=2)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #9b59b6;"></div>
+            <span>虚空裂缝即死 (cell=2)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #f39c12;"></div>
+            <span>狙击点 (cell=6)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #27ae60;"></div>
+            <span>埋伏点 (cell=7)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #e91e63;"></div>
+            <span>快速通道 (cell=8)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #00d4ff;"></div>
+            <span>普通区域 (cell=0)</span>
+        </div>
+    </div>
+    
+    <h2>1️⃣ 灰烬广场 - 多层环形+锯齿通道</h2>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">🔥 灰烬广场 A变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="ashPlazaA" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>🎯 <strong>3层环形岩浆祭坛</strong> - 中央、内环、外环三层结构</li>
+                <li>📐 <strong>四角L形掩体</strong> - 每个角落都有L型防御工事</li>
+                <li>⚡ <strong>锯齿形通道墙</strong> - 水平方向形成Z字形通道</li>
+                <li>🏛️ <strong>中央十字掩体</strong> - 提供中心区域掩护</li>
+                <li>📍 <strong>12个小型掩体</strong> - 散布全图的战术掩体</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">环形结构</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">L形掩体</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">小型掩体</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">🔥 灰烬广场 B变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="ashPlazaB" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>🌋 <strong>4层环形岩浆</strong> - 更大的危险区域</li>
+                <li>🚪 <strong>4个U形入口</strong> - 形成半封闭防御工事</li>
+                <li>🐍 <strong>蛇形主通道</strong> - 中央贯穿的蜿蜒道路</li>
+                <li>🏰 <strong>中央塔楼</strong> - 4×4的中空防御结构</li>
+                <li>💎 <strong>边缘密集掩体</strong> - 沿着边界散布</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">环形结构</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">U形入口</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">蛇形通道</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">🔥 灰烬广场 C变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="ashPlazaC" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>✚ <strong>十字形岩浆延伸</strong> - 从中央向四个方向延伸</li>
+                <li>📦 <strong>加宽L形墙体</strong> - 更大的掩体面积</li>
+                <li>〰️ <strong>双层锯齿墙</strong> - 水平和垂直方向都有锯齿</li>
+                <li>🎲 <strong>散布小型障碍</strong> - 16个随机分布的掩体</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">十字延伸</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">L形墙体</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">16</div>
+                    <div class="stat-label">小型障碍</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <h2>2️⃣ 永冻深渊 - 冰面迷宫+复杂通道</h2>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">❄️ 永冻深渊 A变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="frozenA" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>⭕ <strong>椭圆形中央冰面</strong> - 非传统的形状</li>
+                <li>🗺️ <strong>12条水平迷宫墙</strong> - 形成复杂通道</li>
+                <li>↕️ <strong>12条垂直迷宫墙</strong> - 构成完整迷宫</li>
+                <li>❄️ <strong>分散冰面陷阱</strong> - 地图各处的小型冰区</li>
+                <li>🧊 <strong>12个方形冰块掩体</strong> - 中空的防御点</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">椭圆冰面</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">迷宫墙段</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">冰块掩体</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">❄️ 永冻深渊 B变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="frozenB" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>🌀 <strong>螺旋形通道</strong> - 独特的导航挑战</li>
+                <li>☀️ <strong>6条放射状墙体</strong> - 从中心向外辐射</li>
+                <li>🏠 <strong>8个外围建筑</strong> - 4大4小的据点</li>
+                <li>❄️ <strong>螺旋内冰面</strong> - 内部区域更危险</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">螺旋通道</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">6</div>
+                    <div class="stat-label">放射墙体</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">外围建筑</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">❄️ 永冻深渊 C变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="frozenC" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>💠 <strong>5个分散冰面区</strong> - 不再是单一中央</li>
+                <li>🔗 <strong>4条冰面连接线</strong> - 连接各冰区</li>
+                <li>📏 <strong>密集网格墙</strong> - 形成棋盘式通道</li>
+                <li>🚪 <strong>4个U形掩体</strong> - 提供局部掩护</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">冰面区域</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">U形掩体</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">16</div>
+                    <div class="stat-label">小型障碍</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <h2>3️⃣ 虚空猎场 - 复杂X形虚空+悬浮平台</h2>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">⚡ 虚空猎场 A变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="voidA" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>✚ <strong>扩展X形虚空</strong> - 带扩展臂的十字</li>
+                <li>🏗️ <strong>12个悬浮平台</strong> - 多层结构</li>
+                <li>🌉 <strong>4座连接桥</strong> - 连接各平台</li>
+                <li>💀 <strong>更大的中央虚空</strong> - 增加危险区域</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">扩展X形</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">悬浮平台</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">连接桥</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">⚡ 虚空猎场 B变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="voidB" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>✚ <strong>加宽X形虚空</strong> - 2格宽的裂缝</li>
+                <li>🔘 <strong>双层环形平台</strong> - 内外两圈</li>
+                <li>🏛️ <strong>中央塔楼</strong> - 8×8的中空结构</li>
+                <li>💀 <strong>5格宽中央区</strong> - 巨大的危险空间</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">加宽X形</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">环形平台</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">中央塔楼</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">⚡ 虚空猎场 C变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="voidC" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>✚ <strong>三重X形虚空</strong> - 更复杂的交叉</li>
+                <li>🎯 <strong>12个小型平台</strong> - 分散布置</li>
+                <li>🗼 <strong>4座六边形塔楼</strong> - 战术据点</li>
+                <li>💀 <strong>密集虚空填充</strong> - 中央区域更危险</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">X形虚空</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">小型平台</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">六角塔楼</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <h2>4️⃣ 深渊螺旋 - 螺旋迷宫+触手区</h2>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">🌊 深渊螺旋 A变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="spiralA" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>🌀 <strong>多重螺旋触手</strong> - 独特的导航挑战</li>
+                <li>🔵 <strong>中央深渊核心</strong> - 8×8的危险中心</li>
+                <li>🧱 <strong>螺旋状包围墙</strong> - 多层防御结构</li>
+                <li>➡️ <strong>4条射线通道</strong> - 连接中心与外围</li>
+                <li>🏠 <strong>外围迷宫墙</strong> - 形成复杂入口</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">多重螺旋</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">射线通道</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">10</div>
+                    <div class="stat-label">迷宫墙段</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">🌊 深渊螺旋 B变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="spiralB" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>🌀 <strong>双螺旋触手</strong> - 更复杂的路径</li>
+                <li>🔵 <strong>更大中央核心</strong> - 12×12的危险区</li>
+                <li>☀️ <strong>8条射线</strong> - 更多连接通道</li>
+                <li>🏰 <strong>8个环形据点</strong> - 45度分布</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">2</div>
+                    <div class="stat-label">双螺旋</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">射线通道</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">环形据点</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">🌊 深渊螺旋 C变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="spiralC" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>🌀 <strong>紧密螺旋触手</strong> - 更曲折的路径</li>
+                <li>🔵 <strong>小型中央核心</strong> - 6×6的危险点</li>
+                <li>➡️ <strong>8条混合射线</strong> - 4主4副的布局</li>
+                <li>📊 <strong>垂直迷宫墙</strong> - 左右两侧的防御</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">紧密螺旋</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">混合射线</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">垂直墙段</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <h2>5️⃣ 残响废墟 - 建筑废墟迷宫</h2>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">🏚️ 残响废墟 A变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="ruinsA" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>🏢 <strong>12座大型建筑</strong> - 多种尺寸</li>
+                <li>💥 <strong>中央坍塌区</strong> - 不规则的危险地面</li>
+                <li>🧱 <strong>40个碎石块</strong> - 随机分布的掩体</li>
+                <li>📐 <strong>2个L形残垣</strong> - 半毁的墙壁</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">大型建筑</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">40</div>
+                    <div class="stat-label">碎石块</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">2</div>
+                    <div class="stat-label">L形残垣</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">🏚️ 残响废墟 B变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="ruinsB" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>🏘️ <strong>8座环形建筑</strong> - 围绕中央分布</li>
+                <li>🛤️ <strong>4条连接通道</strong> - 穿过建筑群</li>
+                <li>💎 <strong>30个散布碎石</strong> - 增加复杂度</li>
+                <li>💥 <strong>更大坍塌区</strong> - 16×16的危险区</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">环形建筑</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">连接通道</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">30</div>
+                    <div class="stat-label">散布碎石</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">🏚️ 残响废墟 C变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="ruinsC" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>🏠 <strong>12座小型建筑</strong> - 紧凑布局</li>
+                <li>🪨 <strong>60个碎石场</strong> - 密集的危险区</li>
+                <li>📉 <strong>半毁墙体</strong> - 不规则的防御线</li>
+                <li>💥 <strong>小型坍塌区</strong> - 8×8的集中危险</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">小型建筑</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">60</div>
+                    <div class="stat-label">碎石场</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">6</div>
+                    <div class="stat-label">半毁墙体</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <h2>6️⃣ 编织之殿 - 复杂网格迷宫</h2>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">🌀 编织之殿 A变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="weaveA" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>🔲 <strong>4层网格墙</strong> - 水平和垂直交叉</li>
+                <li>⚡ <strong>24×24不稳定区</strong> - 中央危险区域</li>
+                <li>🏰 <strong>4个方形据点</strong> - 提供掩护</li>
+                <li>📐 <strong>密集交叉点</strong> - 多个战术选择</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">网格层次</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">方形据点</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">中央区域</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">🌀 编织之殿 B变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="weaveB" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>🔳 <strong>细密网格墙</strong> - 更窄的通道</li>
+                <li>💠 <strong>32×32不稳定区</strong> - 更大的危险区</li>
+                <li>⬡ <strong>4个六边形据点</strong> - 独特的形状</li>
+                <li>📏 <strong>交叉更密集</strong> - 复杂的地形</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">网格层次</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">六角据点</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">中央区域</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-header">
+            <span class="map-title">🌀 编织之殿 C变体</span>
+            <span class="map-variant">增强版</span>
+        </div>
+        <canvas id="weaveC" width="512" height="512"></canvas>
+        <div class="map-description">
+            <p><strong>设计特点：</strong></p>
+            <ul>
+                <li>🔲 <strong>粗网格墙</strong> - 更宽的墙体</li>
+                <li>💎 <strong>20×20不稳定区</strong> - 适中的危险区</li>
+                <li>🎯 <strong>8个小据点</strong> - 分散布置</li>
+                <li>🛤️ <strong>迷宫式布局</strong> - 需要导航技巧</li>
+            </ul>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">网格层次</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">小据点</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">中央区域</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">战术点位</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <h2>📊 v5.0 地图统计对比</h2>
+    <div class="map-container">
+        <table style="width:100%; border-collapse: collapse; text-align: center;">
+            <thead>
+                <tr style="background: rgba(0,212,255,0.2);">
+                    <th style="padding: 15px; border: 1px solid #00d4ff;">地图名称</th>
+                    <th style="padding: 15px; border: 1px solid #00d4ff;">变体</th>
+                    <th style="padding: 15px; border: 1px solid #00d4ff;">墙体数量</th>
+                    <th style="padding: 15px; border: 1px solid #00d4ff;">地形效果</th>
+                    <th style="padding: 15px; border: 1px solid #00d4ff;">战术点位</th>
+                    <th style="padding: 15px; border: 1px solid #00d4ff;">复杂度</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">灰烬广场</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">A/B/C</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">~400-500</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">岩浆环形</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">8</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">⭐⭐⭐⭐</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">永冻深渊</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">A/B/C</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">~500-600</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">冰面迷宫</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">8</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">⭐⭐⭐⭐⭐</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">虚空猎场</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">A/B/C</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">~300-450</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">X形虚空</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">8</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">⭐⭐⭐⭐</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">深渊螺旋</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">A/B/C</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">~350-500</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">螺旋触手</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">8</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">⭐⭐⭐⭐</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">残响废墟</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">A/B/C</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">~500-700</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">坍塌地板</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">8</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">⭐⭐⭐⭐⭐</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">编织之殿</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">A/B/C</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">~600-800</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">网格迷宫</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">8</td>
+                    <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">⭐⭐⭐⭐⭐</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <h2>🎮 使用说明</h2>
+    <div class="map-container">
+        <div class="map-description">
+            <p><strong>地图模型图查看方法：</strong></p>
+            <ol>
+                <li>打开游戏 <code>game_v2.html</code></li>
+                <li>进入虚回合阶段</li>
+                <li>地图将使用 v5.0 生成器随机选择变体</li>
+                <li>每张地图有3个变体（A/B/C），每次游戏可能看到不同布局</li>
+            </ol>
+            
+            <p><strong>战术建议：</strong></p>
+            <ul>
+                <li>🔴 <strong>红色区域</strong> = 危险！尽量避免或快速通过</li>
+                <li>🟡 <strong>橙色点</strong> = 狙击位，适合远程火力支援</li>
+                <li>🟢 <strong>绿色点</strong> = 埋伏位，适合伏击战术</li>
+                <li>🔵 <strong>蓝色点</strong> = 快速通道，适合转移或追击</li>
+            </ul>
+        </div>
+    </div>
+    
+    <footer style="text-align: center; margin-top: 50px; padding: 20px; color: #888;">
+        <p>🗺️ 虚实之战 · 地图模型图 v5.0</p>
+        <p>增强复杂版 - 64×64 战术地图 · 18个变体</p>
+    </footer>
+    
+    <script>
+        // 地图绘制函数 - 匹配游戏中的v5.0生成器
+        function drawMap(canvasId, generator) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            const grid = generator();
+            const cellSize = 8;
+            
+            // 清空画布
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制网格
+            for (let y = 0; y < 64; y++) {
+                for (let x = 0; x < 64; x++) {
+                    const cell = grid[y][x];
+                    let color;
+                    
+                    switch(cell) {
+                        case 0: color = '#00d4ff'; break; // 普通区域
+                        case 1: color = '#2d3436'; break; // 墙体
+                        case 2: color = '#e74c3c'; break; // 危险地形
+                        case 3: color = '#95a5a6'; break; // 半高掩体
+                        case 4: color = '#8e44ad'; break; // 高台
+                        case 5: color = '#7f8c8d'; break; // 低矮障碍
+                        case 6: color = '#f39c12'; break; // 狙击点
+                        case 7: color = '#27ae60'; break; // 埋伏点
+                        case 8: color = '#e91e63'; break; // 快速通道
+                        default: color = '#00d4ff';
+                    }
+                    
+                    ctx.fillStyle = color;
+                    ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    
+                    // 为墙体添加边框
+                    if (cell === 1) {
+                        ctx.strokeStyle = '#1a1a1a';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+            
+            // 添加网格线
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i <= 64; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * cellSize, 0);
+                ctx.lineTo(i * cellSize, canvas.height);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, i * cellSize);
+                ctx.lineTo(canvas.width, i * cellSize);
+                ctx.stroke();
+            }
+        }
+        
+        // 等待页面加载完成后绘制所有地图
+        window.onload = function() {
+            // 使用示例生成器（实际游戏中会使用完整的v5.0生成器）
+            // 这里用简化的版本展示地图结构
+            
+            // 灰烬广场 A
+            drawMap('ashPlazaA', generateAshPlazaGrid_A);
+            // 灰烬广场 B
+            drawMap('ashPlazaB', generateAshPlazaGrid_B);
+            // 灰烬广场 C
+            drawMap('ashPlazaC', generateAshPlazaGrid_C);
+            
+            // 永冻深渊 A
+            drawMap('frozenA', generateFrozenAbyssGrid_A);
+            // 永冻深渊 B
+            drawMap('frozenB', generateFrozenAbyssGrid_B);
+            // 永冻深渊 C
+            drawMap('frozenC', generateFrozenAbyssGrid_C);
+            
+            // 虚空猎场 A
+            drawMap('voidA', generateVoidHuntGrid_A);
+            // 虚空猎场 B
+            drawMap('voidB', generateVoidHuntGrid_B);
+            // 虚空猎场 C
+            drawMap('voidC', generateVoidHuntGrid_C);
+            
+            // 深渊螺旋 A
+            drawMap('spiralA', generateAbyssSpiralGrid_A);
+            // 深渊螺旋 B
+            drawMap('spiralB', generateAbyssSpiralGrid_B);
+            // 深渊螺旋 C
+            drawMap('spiralC', generateAbyssSpiralGrid_C);
+            
+            // 残响废墟 A
+            drawMap('ruinsA', generateRuinsGrid_A);
+            // 残响废墟 B
+            drawMap('ruinsB', generateRuinsGrid_B);
+            // 残响废墟 C
+            drawMap('ruinsC', generateRuinsGrid_C);
+            
+            // 编织之殿 A
+            drawMap('weaveA', generateWeaveGrid_A);
+            // 编织之殿 B
+            drawMap('weaveB', generateWeaveGrid_B);
+            // 编织之殿 C
+            drawMap('weaveC', generateWeaveGrid_C);
+        };
+    </script>
+</body>
+</html>

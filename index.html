@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>郭宝鑫 · 作品集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg-card: #12121a;
+  --bg-card-hover: #181825;
+  --border: #1e1e30;
+  --text: #e0e0e8;
+  --text-dim: #7a7a90;
+  --accent: #c0392b;
+  --accent2: #2980b9;
+  --accent3: #8e44ad;
+  --gold: #d4a844;
+  --green: #27ae60;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Inter', 'Noto Sans SC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* 背景粒子 */
+.bg-particles {
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  pointer-events: none; z-index:0; opacity:0.12;
+}
+
+/* 导航 */
+.nav {
+  position: fixed; top:0; left:0; right:0; z-index:1000;
+  background: rgba(10,10,15,0.88);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+}
+.nav-inner {
+  max-width: 1300px; margin:0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px;
+}
+.nav-logo {
+  font-size: 22px; font-weight: 800; color: var(--accent);
+  text-decoration: none; letter-spacing: 2px;
+}
+.nav-links { display:flex; gap:28px; }
+.nav-links a {
+  color: var(--text-dim); text-decoration: none;
+  font-size: 14px; font-weight: 500; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+
+/* Hero */
+.hero {
+  position: relative; z-index:1;
+  min-height: 100vh; display:flex; align-items:center; justify-content:center;
+  text-align: center; padding: 120px 40px 80px;
+}
+.hero-badge {
+  display:inline-block; padding:6px 16px;
+  border:1px solid var(--accent); border-radius:20px;
+  color: var(--accent); font-size:13px; font-weight:600;
+  margin-bottom:24px; letter-spacing:1px;
+}
+.hero h1 {
+  font-size: clamp(42px, 8vw, 72px); font-weight: 900;
+  letter-spacing: -1px; margin-bottom: 16px;
+  background: linear-gradient(135deg, #e74c3c, #c0392b, #8e44ad);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-subtitle {
+  font-size: 18px; color: var(--text-dim); margin-bottom: 40px;
+  font-weight: 400; max-width:600px; margin-left:auto; margin-right:auto;
+}
+.hero-stats {
+  display:flex; gap:40px; justify-content:center; flex-wrap:wrap;
+}
+.hero-stat { text-align:center; }
+.hero-stat .num { font-size:32px; font-weight:800; color:var(--accent); }
+.hero-stat .label { font-size:13px; color:var(--text-dim); margin-top:4px; }
+
+/* Section */
+.section { position:relative; z-index:1; padding:80px 40px; }
+.container { max-width:1300px; margin:0 auto; }
+.section-title {
+  font-size: 28px; font-weight: 800; margin-bottom: 48px;
+  display:flex; align-items:center; gap:12px;
+}
+.section-title::after {
+  content:''; flex:1; height:1px; background:var(--border);
+}
+
+/* 项目卡片 */
+.project-card {
+  background: var(--bg-card); border:1px solid var(--border);
+  border-radius: 16px; padding: 40px; margin-bottom: 32px;
+  transition: all 0.3s;
+}
+.project-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(192,57,43,0.08);
+}
+.project-header {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  flex-wrap:wrap; gap:16px; margin-bottom:20px;
+}
+.project-name {
+  font-size: 26px; font-weight: 800; color: var(--text);
+}
+.project-role {
+  font-size: 14px; color: var(--accent); font-weight: 600;
+  margin-top: 4px;
+}
+.project-time {
+  font-size: 13px; color: var(--text-dim);
+}
+.project-tags {
+  display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;
+}
+.project-tag {
+  font-size: 11px; font-weight: 600; padding:3px 10px;
+  border-radius: 4px; background: rgba(192,57,43,0.1);
+  color: var(--accent); letter-spacing: 0.5px;
+}
+.project-tag.blue { background:rgba(41,128,185,0.1); color:var(--accent2); }
+.project-desc {
+  font-size: 15px; color: var(--text-dim); margin-bottom: 24px;
+  line-height: 1.7;
+}
+
+/* 预览 Tab 系统 */
+.preview-tabs {
+  display:flex; gap:4px; margin-bottom:0; flex-wrap:wrap;
+  border-bottom: 1px solid var(--border); padding-bottom: 0;
+}
+.preview-tab {
+  padding: 10px 20px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: none; background: transparent;
+  color: var(--text-dim); border-radius: 8px 8px 0 0;
+  transition: all 0.2s; font-family: inherit;
+  border: 1px solid transparent; border-bottom: none;
+}
+.preview-tab:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.preview-tab.active {
+  color: var(--accent); background: rgba(192,57,43,0.08);
+  border-color: var(--border); border-bottom-color: transparent;
+}
+.preview-tab .tab-icon { margin-right: 6px; }
+
+/* iframe 预览容器 */
+.preview-container {
+  background: #000; border: 1px solid var(--border);
+  border-radius: 0 0 12px 12px; overflow-y: auto; overflow-x: hidden;
+  position: relative; max-height: 70vh; min-height: 500px;
+}
+.preview-container iframe {
+  width: 100%; height: 550px; border: none; display: block;
+}
+.preview-container .loading-overlay {
+  position: absolute; top:0; left:0; width:100%; height:100%;
+  display:flex; align-items:center; justify-content:center;
+  background: var(--bg); z-index:2; pointer-events:none;
+}
+.preview-container .loading-overlay.hidden { display:none; }
+.preview-spinner {
+  width: 36px; height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.preview-empty {
+  display:flex; align-items:center; justify-content:center;
+  height: 400px; color: var(--text-dim); font-size: 14px;
+  background: var(--bg-card); border-radius: 0 0 12px 12px;
+  border: 1px solid var(--border); border-top: none;
+}
+
+/* 预览工具条 */
+.preview-toolbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 8px 16px; background: rgba(0,0,0,0.5);
+  border-bottom: 1px solid var(--border); border-radius: 0;
+}
+.preview-toolbar .title {
+  font-size: 12px; color: var(--text-dim);
+}
+.preview-toolbar .actions { display:flex; gap:8px; }
+.preview-toolbar .btn {
+  font-size: 11px; padding: 4px 12px; border-radius: 4px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-dim); cursor: pointer; transition: all 0.2s;
+  font-family: inherit;
+}
+.preview-toolbar .btn:hover {
+  border-color: var(--accent); color: var(--accent);
+}
+.preview-toolbar .btn.open-icon { font-size: 14px; padding: 4px 8px; }
+
+/* 图片预览 */
+.preview-img {
+  width: 100%; display: block;
+  background: var(--bg);
+  border-radius: 0 0 12px 12px;
+}
+
+/* 能力标签 */
+.skill-grid {
+  display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.skill-card {
+  background: var(--bg-card); border:1px solid var(--border);
+  border-radius: 12px; padding: 24px;
+}
+.skill-card h3 {
+  font-size: 16px; font-weight: 700; margin-bottom: 12px;
+  color: var(--accent);
+}
+.skill-card .items {
+  display:flex; flex-wrap:wrap; gap:6px;
+}
+.skill-card .item {
+  font-size: 12px; padding:4px 10px; border-radius:4px;
+  background: rgba(255,255,255,0.04); color: var(--text-dim);
+}
+
+/* 页脚 */
+.footer {
+  position:relative; z-index:1;
+  padding: 48px 40px; text-align:center;
+  border-top: 1px solid var(--border);
+}
+.footer-links { display:flex; gap:24px; justify-content:center; margin-bottom:16px; flex-wrap:wrap; }
+.footer-links a { color: var(--text-dim); text-decoration:none; font-size:14px; }
+.footer-links a:hover { color: var(--accent); }
+.footer-copy { font-size:12px; color: var(--text-dim); }
+
+/* 响应式 */
+@media (max-width:768px) {
+  .nav { padding:0 20px; }
+  .nav-links { display:none; }
+  .section { padding:60px 20px; }
+  .project-card { padding:24px; }
+  .hero-stats { gap:24px; }
+  .hero-stat .num { font-size:24px; }
+  .preview-container iframe { height: 400px; }
+  .preview-tabs { gap:2px; }
+  .preview-tab { padding:8px 12px; font-size:12px; }
+}
+
+/* 动画 */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(30px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.animate { animation: fadeUp 0.6s ease-out forwards; }
+.animate-d1 { animation-delay:0.1s; opacity:0; }
+.animate-d2 { animation-delay:0.2s; opacity:0; }
+.animate-d3 { animation-delay:0.3s; opacity:0; }
+</style>
+</head>
+<body>
+
+<canvas class="bg-particles" id="particles"></canvas>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">GBX</a>
+    <div class="nav-links">
+      <a href="#hero">首页</a>
+      <a href="#xszz">虚空契约</a>
+      <a href="#csrev">CS复盘助手</a>
+      <a href="#skills">核心能力</a>
+      <a href="#contact">联系</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero" id="hero">
+  <div>
+    <div class="hero-badge animate">PORTFOLIO 2026</div>
+    <h1 class="animate animate-d1">郭宝鑫</h1>
+    <p class="hero-subtitle animate animate-d2">
+      AI产品设计 × 游戏系统策划 × AI协作开发<br>
+      从需求分析到产品交付的全链路实践者
+    </p>
+    <div class="hero-stats animate animate-d3">
+      <div class="hero-stat">
+        <div class="num">2</div>
+        <div class="label">AI协作项目</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">10+</div>
+        <div class="label">设计文档</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">6</div>
+        <div class="label">核心地图</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">2000h+</div>
+        <div class="label">CS2游戏经验</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 虚空契约 ===== -->
+<section class="section" id="xszz">
+  <div class="container">
+    <h2 class="section-title">虚空契约 · 5v5战术射击游戏</h2>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div>
+          <div class="project-name">虚空契约</div>
+          <div class="project-role">游戏策划 & AI协作开发负责人</div>
+        </div>
+        <div class="project-time">2026.04 — 2026.07</div>
+      </div>
+      <div class="project-tags">
+        <span class="project-tag">游戏系统设计</span>
+        <span class="project-tag">数值策划</span>
+        <span class="project-tag">地图设计</span>
+        <span class="project-tag">AI协作开发</span>
+        <span class="project-tag blue">HTML5 Canvas</span>
+        <span class="project-tag blue">JavaScript</span>
+      </div>
+      <p class="project-desc">
+        一款融合六元素使魔系统的2D俯视角战术射击游戏。支持6轮对局、3职业×6使魔组合、程序化地图生成。<br>
+        <strong style="color:var(--text)">我的角色：</strong>独立完成全链路游戏系统设计（世界观/地图/战斗/经济/数值），借助AI编程助手将设计方案转化为可运行产品原型，对交付物进行功能验收与设计还原度检查。
+      </p>
+
+      <!-- 预览标签页 -->
+      <div class="preview-tabs">
+        <button class="preview-tab active" onclick="switchGameTab(0)" data-gametab="0">
+          <span class="tab-icon">🎮</span>在线试玩
+        </button>
+        <button class="preview-tab" onclick="switchGameTab(1)" data-gametab="1">
+          <span class="tab-icon">🗺️</span>地图画廊
+        </button>
+        <button class="preview-tab" onclick="switchGameTab(2)" data-gametab="2">
+          <span class="tab-icon">👤</span>角色模型
+        </button>
+        <button class="preview-tab" onclick="switchGameTab(3)" data-gametab="3">
+          <span class="tab-icon">📖</span>世界观
+        </button>
+        <button class="preview-tab" onclick="switchGameTab(4)" data-gametab="4">
+          <span class="tab-icon">📋</span>设计文档
+        </button>
+        <button class="preview-tab" onclick="switchGameTab(5)" data-gametab="5">
+          <span class="tab-icon">🔀</span>融合地图
+        </button>
+      </div>
+      <div class="preview-toolbar">
+        <span class="title" id="game-tab-title">🎮 在线试玩 — 虚实之战 v4.0</span>
+        <div class="actions">
+          <button class="btn open-icon" onclick="openGamePreview()" title="在新窗口打开">↗</button>
+        </div>
+      </div>
+      <div class="preview-container" id="game-preview-container">
+        <div class="loading-overlay" id="game-loading"><div class="preview-spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- 设计亮点 -->
+    <div class="skill-grid" style="margin-top:24px;">
+      <div class="skill-card">
+        <h3>🎯 系统策划</h3>
+        <div class="items">
+          <span class="item">3职业×6使魔组合</span>
+          <span class="item">6轮对局流程设计</span>
+          <span class="item">虚晶经济系统</span>
+          <span class="item">爆头判定规则</span>
+          <span class="item">6种争夺类型</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h3>📐 数值设计</h3>
+        <div class="items">
+          <span class="item">5武器TTK曲线</span>
+          <span class="item">4档品质虚晶</span>
+          <span class="item">3职业属性平衡</span>
+          <span class="item">6使魔技能冷却</span>
+          <span class="item">经济梯度定价</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h3>🗺️ 关卡设计</h3>
+        <div class="items">
+          <span class="item">6张核心地图</span>
+          <span class="item">15张融合地图</span>
+          <span class="item">4阶段地图变体</span>
+          <span class="item">掩体密度曲线</span>
+          <span class="item">三路推进设计</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h3>🤖 AI协作开发</h3>
+        <div class="items">
+          <span class="item">模块化Prompt工程</span>
+          <span class="item">CodeBuddy驱动开发</span>
+          <span class="item">功能验收测试</span>
+          <span class="item">设计还原度检查</span>
+          <span class="item">迭代调优流程</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CS 复盘助手 ===== -->
+<section class="section" id="csrev">
+  <div class="container">
+    <h2 class="section-title">CS2 战队语音智能复盘平台</h2>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div>
+          <div class="project-name">CS REV v3.2</div>
+          <div class="project-role">产品设计 & AI协作开发负责人</div>
+        </div>
+        <div class="project-time">2026.06 — 2026.07</div>
+      </div>
+      <div class="project-tags">
+        <span class="project-tag">产品设计</span>
+        <span class="project-tag">数据可视化</span>
+        <span class="project-tag">AI协作开发</span>
+        <span class="project-tag blue">Electron</span>
+        <span class="project-tag blue">Node.js</span>
+        <span class="project-tag blue">Canvas</span>
+      </div>
+      <p class="project-desc">
+        一款面向CS2战队的智能复盘工具，融合Demo解析、实时GSI数据同步、语音通讯分析与竞技数据可视化。<br>
+        <strong style="color:var(--text)">我的角色：</strong>基于2000h+ CS2竞技经验设计产品需求与功能流程，借助AI编程助手完成Electron桌面应用的开发交付，并进行功能验证与数据准确性校准。
+      </p>
+
+      <!-- CS 预览标签页 -->
+      <div class="preview-tabs">
+        <button class="preview-tab active" onclick="switchCSTab(0)" data-cstab="0">
+          <span class="tab-icon">📊</span>实时记录
+        </button>
+        <button class="preview-tab" onclick="switchCSTab(1)" data-cstab="1">
+          <span class="tab-icon">🖼️</span>仪表盘
+        </button>
+        <button class="preview-tab" onclick="switchCSTab(2)" data-cstab="2">
+          <span class="tab-icon">📈</span>对局分析
+        </button>
+        <button class="preview-tab" onclick="switchCSTab(3)" data-cstab="3">
+          <span class="tab-icon">🎙️</span>复盘中心
+        </button>
+      </div>
+      <div class="preview-toolbar">
+        <span class="title" id="cs-tab-title">📊 实时记录 — CS REV v3.2</span>
+        <div class="actions">
+          <button class="btn open-icon" onclick="openCSPreview()" title="在新窗口打开">↗</button>
+        </div>
+      </div>
+      <div class="preview-container" id="cs-preview-container">
+        <div class="loading-overlay" id="cs-loading"><div class="preview-spinner"></div></div>
+      </div>
+    </div>
+
+    <div class="skill-grid" style="margin-top:24px;">
+      <div class="skill-card">
+        <h3>📋 产品设计</h3>
+        <div class="items">
+          <span class="item">Demo解析→分析→可视化流程</span>
+          <span class="item">四维通讯质量评估模型</span>
+          <span class="item">多模态数据对齐方案</span>
+          <span class="item">雷达图/热力图/时序图设计</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h3>🔧 技术方案</h3>
+        <div class="items">
+          <span class="item">Electron桌面应用架构</span>
+          <span class="item">Protobuf Demo解析</span>
+          <span class="item">GSI实时状态集成</span>
+          <span class="item">SQLite本地存储</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h3>📊 数据设计</h3>
+        <div class="items">
+          <span class="item">六维选手数据面板</span>
+          <span class="item">回合经济走势图</span>
+          <span class="item">通讯密度热力图</span>
+          <span class="item">多场趋势对比</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h3>🎮 领域知识</h3>
+        <div class="items">
+          <span class="item">HLTV Rating 2.0</span>
+          <span class="item">ADR/KAST/Impact</span>
+          <span class="item">CS2经济系统</span>
+          <span class="item">战队战术分析</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 核心能力 ===== -->
+<section class="section" id="skills">
+  <div class="container">
+    <h2 class="section-title">核心能力</h2>
+    <div class="skill-grid">
+      <div class="skill-card">
+        <h3>🎮 游戏设计</h3>
+        <div class="items">
+          <span class="item">系统策划</span>
+          <span class="item">数值策划</span>
+          <span class="item">关卡/地图设计</span>
+          <span class="item">经济系统设计</span>
+          <span class="item">世界观构建</span>
+          <span class="item">需求文档撰写</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h3>🤖 AI协作开发</h3>
+        <div class="items">
+          <span class="item">CodeBuddy / Cursor</span>
+          <span class="item">精准Prompt工程</span>
+          <span class="item">模块化需求拆分</span>
+          <span class="item">AI交付验收</span>
+          <span class="item">迭代调优流程</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h3>📊 数据分析</h3>
+        <div class="items">
+          <span class="item">数据指标设计</span>
+          <span class="item">可视化方案设计</span>
+          <span class="item">数据驱动决策</span>
+          <span class="item">Excel数值建模</span>
+          <span class="item">HLTV竞技数据</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h3>🛠️ 工具基础</h3>
+        <div class="items">
+          <span class="item">Git版本管理</span>
+          <span class="item">npm包管理</span>
+          <span class="item">Electron打包</span>
+          <span class="item">VS Code</span>
+          <span class="item">代码阅读(JS/Python)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 联系 ===== -->
+<footer class="footer" id="contact">
+  <div class="footer-links">
+    <a href="tel:15393146344">📞 153-931-46344</a>
+    <a href="mailto:2943457587@qq.com">✉️ 2943457587@qq.com</a>
+    
+  </div>
+  <p class="footer-copy">© 2026 郭宝鑫 · 作品集 | 昆明理工大学 · 环境工程</p>
+</footer>
+
+<script>
+// ===== 背景粒子动画 =====
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() {
+    this.reset();
+    this.y = Math.random() * canvas.height;
+  }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = -10;
+    this.size = Math.random() * 1.5 + 0.5;
+    this.speed = Math.random() * 0.4 + 0.1;
+    this.opacity = Math.random() * 0.4 + 0.1;
+  }
+  update() {
+    this.y += this.speed;
+    if (this.y > canvas.height + 10) this.reset();
+  }
+  draw() {
+    ctx.fillStyle = `rgba(192,57,43,${this.opacity})`;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ===== 平滑滚动 =====
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// ===== 虚空契约 Tab 系统 =====
+const gameTabs = [
+  {
+    title: '🎮 在线试玩 — 虚实之战 v4.0',
+    type: 'iframe',
+    src: 'game/game.html'
+  },
+  {
+    title: '🗺️ 地图画廊 — 六张核心地图 + 变体',
+    type: 'image',
+    src: 'images/xszz_map.png'
+  },
+  {
+    title: '👤 角色模型 — 像素伪3D角色预览',
+    type: 'image',
+    src: 'images/xszz_char.png'
+  },
+  {
+    title: '📖 世界观文档 — 完整叙事设定',
+    type: 'image',
+    src: 'images/xszz_lore.png'
+  },
+  {
+    title: '📋 设计文档 — 制作前准备总索引',
+    type: 'image',
+    src: 'images/xszz_design.png'
+  },
+  {
+    title: '🔀 融合地图 — 多地图融合设计',
+    type: 'image',
+    src: 'images/xszz_fusion.png'
+  }
+];
+let currentGameTab = 0;
+
+function switchGameTab(idx) {
+  currentGameTab = idx;
+  document.querySelectorAll('[data-gametab]').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-gametab="${idx}"]`).classList.add('active');
+
+  const tab = gameTabs[idx];
+  document.getElementById('game-tab-title').textContent = tab.title;
+
+  const container = document.getElementById('game-preview-container');
+  const loading = document.getElementById('game-loading');
+  loading.classList.remove('hidden');
+
+  // 清空旧内容
+  container.querySelectorAll('img.preview-img, div.preview-empty, iframe').forEach(el => { if (el.tagName === 'IFRAME') { el.src = ''; } el.remove(); });
+
+  if (tab.type === 'iframe') {
+    const iframe = document.createElement('iframe');
+    iframe.id = 'game-iframe';
+    iframe.src = tab.src;
+    iframe.style.cssText = 'width:100%; height:550px; border:none; display:none;';
+    iframe.onload = () => { loading.classList.add('hidden'); iframe.style.display = 'block'; };
+    container.appendChild(iframe);
+  } else {
+    // 加载图片（支持单张或多张）
+    const srcs = tab.srcs || (tab.src ? [tab.src] : []);
+    let loaded = 0;
+    srcs.forEach((src, i) => {
+      const img = document.createElement('img');
+      img.className = 'preview-img';
+      img.src = src;
+      img.alt = tab.title + ' (' + (i + 1) + ')';
+      img.onload = () => { loaded++; if (loaded >= srcs.length) loading.classList.add('hidden'); img.style.display = 'block'; };
+      img.onerror = () => {
+        loaded++;
+        if (loaded >= srcs.length) loading.classList.add('hidden');
+        img.style.display = 'none';
+      };
+      container.appendChild(img);
+    });
+    if (srcs.length === 0) loading.classList.add('hidden');
+  }
+}
+
+// ===== CS 复盘 Tab 系统 =====
+const csTabs = [
+  {
+    title: '📊 实时记录 — CS REV v3.2',
+    type: 'image',
+    srcs: ['images/实时记录.png']
+  },
+  {
+    title: '🖼️ 仪表盘截图',
+    type: 'image',
+    srcs: ['images/仪表盘.png']
+  },
+  {
+    title: '📈 对局分析截图',
+    type: 'image',
+    srcs: ['images/对局分析.png', 'images/对局分析 (2).png', 'images/对局分析 (3).png']
+  },
+  {
+    title: '🎙️ 复盘中心截图',
+    type: 'image',
+    srcs: ['images/复盘中心.png', 'images/复盘中心 (2).png', 'images/复盘中心 (3).png']
+  }
+];
+let currentCSTab = 0;
+
+function switchCSTab(idx) {
+  currentCSTab = idx;
+  document.querySelectorAll('[data-cstab]').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-cstab="${idx}"]`).classList.add('active');
+
+  const tab = csTabs[idx];
+  document.getElementById('cs-tab-title').textContent = tab.title;
+
+  const container = document.getElementById('cs-preview-container');
+  const loading = document.getElementById('cs-loading');
+  loading.classList.remove('hidden');
+
+  // 清空旧内容
+  container.querySelectorAll('img.preview-img, div.preview-empty').forEach(el => el.remove());
+  const iframe = document.getElementById('cs-iframe');
+  if (iframe) { iframe.style.display = 'none'; iframe.src = ''; }
+
+  // 加载多张图片
+  const srcs = tab.srcs || [];
+  let loaded = 0;
+  srcs.forEach((src, i) => {
+    const img = document.createElement('img');
+    img.className = 'preview-img';
+    img.src = src;
+    img.alt = tab.title + ' (' + (i + 1) + ')';
+    img.onload = () => { loaded++; if (loaded >= srcs.length) loading.classList.add('hidden'); img.style.display = 'block'; };
+    img.onerror = () => {
+      loaded++;
+      if (loaded >= srcs.length) loading.classList.add('hidden');
+      img.style.display = 'none';
+    };
+    container.appendChild(img);
+  });
+  if (srcs.length === 0) loading.classList.add('hidden');
+}
+
+// ===== 初始化默认预览 =====
+window.addEventListener('DOMContentLoaded', () => {
+  // 初始化虚空契约预览 (第一个 tab)
+  switchGameTab(0);
+
+  // 初始化 CS 预览 (第一个 tab)
+  switchCSTab(0);
+});
+</script>
+
+</body>
+</html>
